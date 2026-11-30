@@ -8,16 +8,16 @@ CUSTOM_FONT="$DATA_DIR/custom_font.ttf"
 CUSTOM_EMOJI="$DATA_DIR/custom_emoji.ttf"
 [ -f "$MODDIR/bin/lib_overlay.sh" ] && . "$MODDIR/bin/lib_overlay.sh"
 
-# Clean legacy external temp files and any legacy XML overrides
+# Clean legacy external temp files and any legacy product XML overrides
 rm -f /data/local/tmp/fontify_custom_font.ttf 2>/dev/null
 rm -f /data/local/tmp/fontify_emoji_*.ttf 2>/dev/null
 rm -f "$DATA_DIR/.full_reboot_required" 2>/dev/null
-rm -rf "$MODDIR/system/etc" "$MODDIR/product/etc" "$MODDIR/system/product/etc" 2>/dev/null
+rm -rf "$MODDIR/product/etc" "$MODDIR/system/product/etc" 2>/dev/null
 
 # Deploy staged or self-heal: if custom font exists, ensure overlay tree matches custom font
 if [ -f "$CUSTOM_FONT" ] && [ -s "$CUSTOM_FONT" ]; then
     CURRENT_ROBOTO_SZ=$(wc -c < "$MODDIR/system/fonts/Roboto-Regular.ttf" 2>/dev/null || echo 0)
-    if [ -f "$DATA_DIR/.staged_font_pending" ] || [ ! -f "$MODDIR/system/fonts/Roboto-Regular.ttf" ] || [ "$CURRENT_ROBOTO_SZ" -lt 1000 ] || ! cmp -s "$CUSTOM_FONT" "$MODDIR/system/fonts/Roboto-Regular.ttf" 2>/dev/null; then
+    if [ -f "$DATA_DIR/.staged_font_pending" ] || [ ! -f "$MODDIR/system/fonts/Roboto-Regular.ttf" ] || [ "$CURRENT_ROBOTO_SZ" -lt 1000 ] || [ ! -f "$MODDIR/system/etc/fonts.xml" ] || [ -f "$MODDIR/system/fonts/RobotoStatic-Regular.ttf" ] || ! cmp -s "$CUSTOM_FONT" "$MODDIR/system/fonts/Roboto-Regular.ttf" 2>/dev/null; then
         populate_font_overlay "$MODDIR" "$CUSTOM_FONT"
         rm -f "$DATA_DIR/.staged_font_pending" 2>/dev/null
     fi

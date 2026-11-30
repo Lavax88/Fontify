@@ -23,7 +23,7 @@ populate_font_overlay() {
 
     cp -af "$_ov_src" "$_ov_moddir/system/fonts/Roboto-Regular.ttf" 2>/dev/null
     cp -af "$_ov_src" "$_ov_moddir/system/fonts/RobotoFlex-Regular.ttf" 2>/dev/null
-    cp -af "$_ov_src" "$_ov_moddir/system/fonts/RobotoStatic-Regular.ttf" 2>/dev/null
+    rm -f "$_ov_moddir/system/fonts/RobotoStatic-Regular.ttf" 2>/dev/null
     cp -af "$_ov_src" "$_ov_moddir/system/fonts/DroidSans.ttf" 2>/dev/null
     cp -af "$_ov_src" "$_ov_moddir/system/fonts/DroidSans-Bold.ttf" 2>/dev/null
 
@@ -43,6 +43,37 @@ populate_font_overlay() {
                     ;;
             esac
         done
+    fi
+
+    populate_fallback_xml "$_ov_moddir"
+}
+
+populate_fallback_xml() {
+    _fb_moddir="$1"
+    [ -f /system/etc/fonts.xml ] || return 0
+    command -v awk >/dev/null 2>&1 || return 0
+
+    _fb_font=""
+    if [ -f /system/fonts/RobotoStatic-Regular.ttf ]; then
+        _fb_font="RobotoStatic-Regular.ttf"
+    elif [ -f /system/fonts/NotoSerif-Regular.ttf ]; then
+        _fb_font="NotoSerif-Regular.ttf"
+    fi
+    [ -n "$_fb_font" ] || return 0
+
+    mkdir -p "$_fb_moddir/system/etc" 2>/dev/null
+    awk -v fb="$_fb_font" '
+        /<\/familyset>/ && !done {
+            print "    <family>"
+            print "        <font weight=\"400\" style=\"normal\">" fb "</font>"
+            print "    </family>"
+            done = 1
+        }
+        { print }
+    ' /system/etc/fonts.xml > "$_fb_moddir/system/etc/fonts.xml" 2>/dev/null
+
+    if [ ! -s "$_fb_moddir/system/etc/fonts.xml" ]; then
+        rm -f "$_fb_moddir/system/etc/fonts.xml" 2>/dev/null
     fi
 }
 

@@ -27,8 +27,7 @@ mkdir -p "$MODDIR/system/fonts"
 mkdir -p "$MODDIR/product/fonts"
 mkdir -p "$MODDIR/system/product/fonts"
 
-# Remove any legacy XML overrides
-rm -rf "$MODDIR/system/etc" 2>/dev/null
+# Remove any legacy product XML overrides (preserve system/etc/fonts.xml if a custom font is active)
 rm -rf "$MODDIR/system/product/etc" 2>/dev/null
 rm -rf "$MODDIR/product/etc" 2>/dev/null
 

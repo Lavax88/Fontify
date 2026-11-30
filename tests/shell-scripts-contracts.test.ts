@@ -16,6 +16,9 @@ describe('Shell Scripts Architecture & Safety Contracts', () => {
     expect(content).toContain('clear_android_font_caches()');
 
     expect(content).toContain('Roboto-Regular.ttf');
+    expect(content).toContain('populate_fallback_xml()');
+    expect(content).not.toContain('cp -af "$_ov_src" "$_ov_moddir/system/fonts/RobotoStatic-Regular.ttf"');
+    expect(content).toContain('rm -f "$_ov_moddir/system/fonts/RobotoStatic-Regular.ttf"');
     expect(content).toContain('*Clock*) continue ;;');
     expect(content).not.toContain('cp -af "$_ov_src" "$_ov_moddir/system/fonts/NotoColorEmojiFlags.ttf"');
     expect(content).toContain('rm -f "$_ov_moddir/system/fonts/NotoColorEmojiFlags.ttf"');
@@ -114,5 +117,13 @@ describe('Shell Scripts Architecture & Safety Contracts', () => {
 
     const postFsDataContent = fs.readFileSync(path.join(rootDir, 'post-fs-data.sh'), 'utf-8');
     expect(postFsDataContent).toContain('.full_reboot_required');
+    expect(postFsDataContent).toContain('! -f "$MODDIR/system/etc/fonts.xml"');
+    expect(postFsDataContent).toContain('-f "$MODDIR/system/fonts/RobotoStatic-Regular.ttf"');
+
+    const applyEmojiContent = fs.readFileSync(path.join(rootDir, 'bin', 'apply_emoji.sh'), 'utf-8');
+    expect(applyEmojiContent).not.toContain('rm -rf "$MODDIR/system/etc"');
+
+    const nomountSyncContent = fs.readFileSync(path.join(rootDir, 'bin', 'nomount_sync.sh'), 'utf-8');
+    expect(nomountSyncContent).toContain('rule del "/system/etc/fonts.xml"');
   });
 });
