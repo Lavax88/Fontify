@@ -2,6 +2,8 @@
  * Fontify - Material 3 Expressive Dialog Controller (<m3e-dialog>)
  */
 
+import { SmoothProgressAnimator } from './progressAnimator';
+
 export type DialogIconType = 'apply' | 'reboot' | 'revert' | 'info' | 'error';
 
 export interface DialogOptions {
@@ -218,19 +220,33 @@ export async function runApplyWorkflow(options: ApplyWorkflowOptions): Promise<b
   if (progressPct) progressPct.textContent = '0%';
   if (progressMsg) progressMsg.textContent = 'Preparing font payload...';
 
+  const progressAnimator = new SmoothProgressAnimator({
+    min: 0,
+    max: 100,
+    initial: 0,
+    speed: 11,
+    onFrame: (val) => {
+      const rounded = Math.round(val);
+      if (progressBar) {
+        progressBar.value = val;
+        progressBar.setAttribute('value', val.toFixed(1));
+      }
+      if (progressPct) progressPct.textContent = `${rounded}%`;
+    }
+  });
+  progressAnimator.startTrickle(82, 20);
+
   const updateProgressUI = (percent: number, msg: string) => {
     const clamped = Math.max(0, Math.min(100, percent));
-    if (progressBar) {
-      progressBar.value = clamped;
-      progressBar.setAttribute('value', String(clamped));
-    }
-    if (progressPct) progressPct.textContent = `${Math.round(clamped)}%`;
+    progressAnimator.setTarget(Math.max(progressAnimator.getTarget(), clamped));
     if (progressMsg) progressMsg.textContent = msg;
   };
 
   try {
     await options.onApply(updateProgressUI);
+    await progressAnimator.finish(180);
   } catch (err) {
+    progressAnimator.cancel();
     // Stage 4: Error Handling
     dialog.disableClose = false;
     dialog.removeAttribute('disable-close');
@@ -278,11 +294,17 @@ export async function runApplyWorkflow(options: ApplyWorkflowOptions): Promise<b
 
   await new Promise<void>(resolve => {
     let timerId: ReturnType<typeof setInterval> | null = null;
+    let rafId: number | null = null;
+    let lastWholeSec = 5;
 
     const stopCountdown = () => {
       if (timerId) {
         clearInterval(timerId);
         timerId = null;
+      }
+      if (rafId !== null && typeof cancelAnimationFrame !== 'undefined') {
+        cancelAnimationFrame(rafId);
+        rafId = null;
       }
       dialog.hide('reboot');
       modalConfirmBtn.removeEventListener('click', onRebootNow);
@@ -302,25 +324,59 @@ export async function runApplyWorkflow(options: ApplyWorkflowOptions): Promise<b
       resolve();
     };
 
-    timerId = setInterval(async () => {
-      remaining -= 1;
-      if (countdownSec) countdownSec.textContent = String(remaining);
-      if (countdownBar) {
-        countdownBar.value = Math.max(0, remaining);
-        countdownBar.setAttribute('value', String(Math.max(0, remaining)));
-      }
-      if (countdownMsg) {
-        countdownMsg.textContent = remaining > 0
-          ? `Restarting in ${remaining}s to reload fonts...`
-          : 'Restarting now...';
-      }
+    if (typeof requestAnimationFrame !== 'undefined') {
+      const startTime = performance.now();
+      const totalMs = 5000;
+      const tickCountdown = (now: number) => {
+        const elapsed = now - startTime;
+        const fracRemaining = Math.max(0, 5 - (elapsed / totalMs) * 5);
+        const wholeSec = Math.ceil(fracRemaining);
 
-      if (remaining <= 0) {
-        stopCountdown();
-        resolve();
-        await options.onReboot();
-      }
-    }, 1000);
+        if (countdownBar) {
+          countdownBar.value = fracRemaining;
+          countdownBar.setAttribute('value', fracRemaining.toFixed(2));
+        }
+
+        if (wholeSec !== lastWholeSec) {
+          lastWholeSec = wholeSec;
+          if (countdownSec) countdownSec.textContent = String(wholeSec);
+          if (countdownMsg) {
+            countdownMsg.textContent = wholeSec > 0
+              ? `Restarting in ${wholeSec}s to reload fonts...`
+              : 'Restarting now...';
+          }
+        }
+
+        if (elapsed >= totalMs) {
+          stopCountdown();
+          resolve();
+          void options.onReboot();
+          return;
+        }
+        rafId = requestAnimationFrame(tickCountdown);
+      };
+      rafId = requestAnimationFrame(tickCountdown);
+    } else {
+      timerId = setInterval(async () => {
+        remaining -= 1;
+        if (countdownSec) countdownSec.textContent = String(remaining);
+        if (countdownBar) {
+          countdownBar.value = Math.max(0, remaining);
+          countdownBar.setAttribute('value', String(Math.max(0, remaining)));
+        }
+        if (countdownMsg) {
+          countdownMsg.textContent = remaining > 0
+            ? `Restarting in ${remaining}s to reload fonts...`
+            : 'Restarting now...';
+        }
+
+        if (remaining <= 0) {
+          stopCountdown();
+          resolve();
+          await options.onReboot();
+        }
+      }, 1000);
+    }
 
     modalConfirmBtn.addEventListener('click', onRebootNow);
     modalCancelBtn.addEventListener('click', onCancel);

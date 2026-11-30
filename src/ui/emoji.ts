@@ -9,6 +9,7 @@ import { store } from '../state/store';
 import { fontService } from '../bridge/service';
 import { FontEngine } from '../font/engine';
 import { showToast } from './components/toast';
+import { SmoothProgressAnimator } from './components/progressAnimator';
 import { bindFileDropzone } from './components/dropzone';
 import { getCachedFontBuffer, saveCachedFont } from '../browse/fontCache';
 import { streamAssetDownload } from '../browse/catalogService';
@@ -286,12 +287,24 @@ export function setupEmojiTab(): void {
     if (downloadProgressContainer) downloadProgressContainer.style.display = 'block';
     if (downloadProgressText) downloadProgressText.textContent = `Connecting to ${pack.title}...`;
 
+    const emojiProgressAnimator = new SmoothProgressAnimator({
+      min: 0,
+      max: 100,
+      initial: 0,
+      speed: 12,
+      onFrame: (val) => {
+        if (downloadProgressFill) {
+          downloadProgressFill.value = val;
+          downloadProgressFill.setAttribute('value', val.toFixed(1));
+        }
+      }
+    });
+    emojiProgressAnimator.setTarget(0, { immediate: true });
+    emojiProgressAnimator.startTrickle(25, 12);
+
     try {
       const combinedBuffer = await streamAssetDownload(pack.url, pack.title, (percent, msg) => {
-        if (downloadProgressFill) {
-          downloadProgressFill.value = percent;
-          downloadProgressFill.setAttribute('value', String(percent));
-        }
+        emojiProgressAnimator.setTarget(Math.max(emojiProgressAnimator.getTarget(), percent));
         if (downloadProgressText) {
           downloadProgressText.textContent = msg;
         }
@@ -311,10 +324,7 @@ export function setupEmojiTab(): void {
       };
       await saveCachedFont(cacheId, cacheItem, combinedBuffer);
 
-      if (downloadProgressFill) {
-        downloadProgressFill.value = 100;
-        downloadProgressFill.setAttribute('value', '100');
-      }
+      await emojiProgressAnimator.finish(120);
       if (downloadProgressText) downloadProgressText.textContent = `Downloaded ${pack.title}!`;
 
       setTimeout(() => {
@@ -336,6 +346,7 @@ export function setupEmojiTab(): void {
       renderCuratedGrid();
       showToast(`Ready to apply ${pack.title}`);
     } catch (err) {
+      emojiProgressAnimator.cancel();
       const msg = err instanceof Error ? err.message : String(err);
       showToast(`Failed to download ${pack.title}: ${msg}`);
       if (downloadProgressContainer) downloadProgressContainer.style.display = 'none';

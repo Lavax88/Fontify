@@ -20,6 +20,7 @@ import {
 
 export { getStaticVariants, getVariableVariant, isVariableItem, getWeightLabel as getWeightName };
 import { showToast } from './components/toast';
+import { SmoothProgressAnimator } from './components/progressAnimator';
 import {
   getItemById,
   downloadAndCacheFont,
@@ -65,49 +66,56 @@ type DialogLike = HTMLElement & {
   hide?: () => void;
 };
 
+const browseProgressAnimator = new SmoothProgressAnimator({
+  min: 0,
+  max: 100,
+  initial: 0,
+  speed: 12,
+  onFrame: (val) => {
+    const rounded = Math.round(val);
+    const modalFill = document.getElementById('modal-download-progress-fill') as ProgressIndicatorLike | null;
+    const modalPct = document.getElementById('modal-download-progress-pct');
+    if (modalFill) {
+      modalFill.value = val;
+      modalFill.setAttribute?.('value', val.toFixed(1));
+    }
+    if (modalPct) modalPct.textContent = `${rounded}%`;
+
+    const fill = document.getElementById('browse-download-progress-fill') as ProgressIndicatorLike | null;
+    const pct = document.getElementById('browse-download-progress-pct');
+    if (fill) {
+      fill.value = val;
+      fill.setAttribute?.('value', val.toFixed(1));
+    }
+    if (pct) pct.textContent = `${rounded}%`;
+  }
+});
+
 function updateDownloadProgress(visible: boolean, percent = 0, message = 'Downloading...') {
   const clamped = Math.min(100, Math.max(0, percent));
-  const rounded = Math.round(clamped);
 
-  // 1. In-modal progress elements (visible directly inside the active preview bottom sheet)
   const modalBox = document.getElementById('modal-download-progress-box');
-  const modalFill = document.getElementById('modal-download-progress-fill') as ProgressIndicatorLike | null;
   const modalText = document.getElementById('modal-download-progress-text');
-  const modalPct = document.getElementById('modal-download-progress-pct');
+  const box = document.getElementById('browse-download-progress-box');
+  const text = document.getElementById('browse-download-progress-text');
+
+  if (!visible) {
+    browseProgressAnimator.reset(0);
+    if (modalBox) modalBox.style.display = 'none';
+    if (box) box.style.display = 'none';
+    return;
+  }
 
   if (modalBox) {
-    if (!visible) {
-      modalBox.style.display = 'none';
-    } else {
-      modalBox.style.display = 'block';
-      if (modalFill) {
-        modalFill.value = clamped;
-        modalFill.setAttribute?.('value', String(clamped));
-      }
-      if (modalText) modalText.textContent = message;
-      if (modalPct) modalPct.textContent = `${rounded}%`;
-    }
+    modalBox.style.display = 'block';
+    if (modalText) modalText.textContent = message;
   }
-
-  // 2. Background Browse UI progress elements (visible in view-browse behind modal or when closed)
-  const box = document.getElementById('browse-download-progress-box');
-  const fill = document.getElementById('browse-download-progress-fill') as ProgressIndicatorLike | null;
-  const text = document.getElementById('browse-download-progress-text');
-  const pct = document.getElementById('browse-download-progress-pct');
-
   if (box) {
-    if (!visible) {
-      box.style.display = 'none';
-    } else {
-      box.style.display = 'block';
-      if (fill) {
-        fill.value = clamped;
-        fill.setAttribute?.('value', String(clamped));
-      }
-      if (text) text.textContent = message;
-      if (pct) pct.textContent = `${rounded}%`;
-    }
+    box.style.display = 'block';
+    if (text) text.textContent = message;
   }
+
+  browseProgressAnimator.setTarget(clamped);
 }
 
 export function updateSpecimenWeight(item: BrowseItem, variant: FontVariant): void {

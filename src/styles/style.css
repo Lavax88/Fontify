@@ -300,6 +300,17 @@ m3e-badge.browse-badge-downloaded {
   padding-bottom: 2px;
 }
 
+@keyframes progressStageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .browse-progress-box {
   padding: 14px 16px;
   border-radius: 20px;
@@ -307,6 +318,7 @@ m3e-badge.browse-badge-downloaded {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  animation: progressStageEnter 0.28s cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 .browse-progress-header {
@@ -725,6 +737,7 @@ m3e-slider {
   gap: 12px;
   padding: 16px 0;
   text-align: center;
+  animation: progressStageEnter 0.3s cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 m3e-circular-progress-indicator {
@@ -741,6 +754,7 @@ m3e-linear-progress-indicator {
 .dialog-progress-pct {
   font-size: 1.125rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .dialog-progress-msg {
