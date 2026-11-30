@@ -1,5 +1,9 @@
 # Fontify Changelog
 
+## v4.1.0 (versionCode 2004)
+
+* Fix missing special characters (fractions, subscripts, currency) by preserving stock RobotoStatic fallback and patching font_fallback.xml on Android 15+ alongside fonts.xml\n* Add smooth 0-100% animations for progress rings, download progress bars, and the reboot countdown\n* Remove the Downloaded filter chip from the Browse section
+
 ## v4.0.0 (versionCode 2003)
 
 * **Material 3 Expressive WebUI Redesign**: Rebuilt the interface with M3E components, tonal-spot Monet theming, split-pane status cards, segmented lists, FAB action menu, wavy progress indicators, and native swipe gestures.

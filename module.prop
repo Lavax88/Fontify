@@ -1,7 +1,7 @@
 id=fontify
 name=Fontify
-version=v4.0.0
-versionCode=2003
+version=v4.1.0
+versionCode=2004
 author=Lava
 description=Customize Android's font with a WebUI
 web=true
