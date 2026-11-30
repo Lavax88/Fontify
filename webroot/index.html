@@ -127,14 +127,13 @@
                             <input slot="input" type="text" id="browse-search-input" placeholder="Search fonts &amp; emojis..." autocomplete="off" spellcheck="false" aria-label="Search fonts and emojis">
                         </m3e-search-bar>
 
-                        <!-- 2. Connected Filter Bar + Downloaded Filter Chip -->
+                        <!-- 2. Connected Filter Bar -->
                         <div class="browse-filter-row" id="browse-filter-bar" aria-label="Catalog filters">
                             <m3e-button-group variant="connected" size="small" id="browse-category-group">
                                 <m3e-button class="browse-chip active" variant="tonal" size="small" toggle selected data-filter="all-fonts">All Fonts</m3e-button>
                                 <m3e-button class="browse-chip" variant="tonal" size="small" toggle data-filter="variable">Variable</m3e-button>
                                 <m3e-button class="browse-chip" variant="tonal" size="small" toggle data-filter="emoji">Emojis</m3e-button>
                             </m3e-button-group>
-                            <m3e-filter-chip id="chip-filter-downloaded" class="browse-chip" data-filter="downloaded">Downloaded</m3e-filter-chip>
                         </div>
 
                         <!-- 3. Download Progress Indicator (Wavy Expressive) -->

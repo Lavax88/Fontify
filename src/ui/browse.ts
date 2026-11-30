@@ -928,31 +928,16 @@ export function setupBrowseTab(): void {
     });
   }
 
-  // 2. Connected Filter Bar ([All Fonts] [Variable] [Emojis]) + [Downloaded] chip
+  // 2. Connected Filter Bar ([All Fonts] [Variable] [Emojis])
   if (filterBar) {
     filterBar.addEventListener('click', (e) => {
       const target = (e.target as HTMLElement).closest<HTMLElement & { selected?: boolean }>('.browse-chip');
       if (!target) return;
 
       const filterType = target.getAttribute('data-filter');
-      if (filterType === 'downloaded') {
-        const currentlyActive = target.classList.contains('active');
-        const nextState = !currentlyActive;
-        target.classList.toggle('active', nextState);
-        target.selected = nextState;
-        if (nextState) {
-          target.setAttribute?.('selected', '');
-        } else {
-          target.removeAttribute?.('selected');
-        }
-        target.setAttribute('aria-pressed', nextState ? 'true' : 'false');
-        state.filters.downloadedOnly = nextState;
-        refreshCatalogGrid(true);
-        return;
-      }
 
       // Single select among category filters: all-fonts, variable, emoji
-      filterBar.querySelectorAll<HTMLElement & { selected?: boolean }>('.browse-chip:not([data-filter="downloaded"])').forEach((c) => {
+      filterBar.querySelectorAll<HTMLElement & { selected?: boolean }>('.browse-chip').forEach((c) => {
         c.classList.remove('active');
         c.selected = false;
         c.removeAttribute?.('selected');

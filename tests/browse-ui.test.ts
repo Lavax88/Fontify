@@ -260,29 +260,13 @@ describe('Browse UI & Zero-Download Live Preview', () => {
       setAttribute: vi.fn()
     };
 
-    const mockChipDownloaded: any = {
-      classList: {
-        contains: () => false,
-        add: vi.fn(),
-        remove: vi.fn(),
-        toggle: vi.fn()
-      },
-      getAttribute: (attr: string) => attr === 'data-filter' ? 'downloaded' : null,
-      setAttribute: vi.fn()
-    };
-
-    const chips = [mockChipAllFonts, mockChipVariable, mockChipEmoji, mockChipDownloaded];
+    const chips = [mockChipAllFonts, mockChipVariable, mockChipEmoji];
 
     const mockFilterBar: any = {
       addEventListener: (evt: string, cb: Listener) => {
         listeners[evt] = cb;
       },
-      querySelectorAll: (sel: string) => {
-        if (sel.includes(':not([data-filter="downloaded"])')) {
-          return [mockChipAllFonts, mockChipVariable, mockChipEmoji];
-        }
-        return chips;
-      }
+      querySelectorAll: () => chips
     };
 
     const mockGrid: any = { innerHTML: '', appendChild: vi.fn(), addEventListener: vi.fn() };
@@ -330,15 +314,6 @@ describe('Browse UI & Zero-Download Live Preview', () => {
     });
     expect(mockChipAllFonts.classList.add).toHaveBeenCalledWith('active');
     expect(mockChipAllFonts.setAttribute).toHaveBeenCalledWith('aria-pressed', 'true');
-
-    // 4. Click downloaded filter (toggle)
-    listeners['click']({
-      target: {
-        closest: (sel: string) => sel.includes('.browse-chip') ? mockChipDownloaded : null
-      }
-    });
-    expect(mockChipDownloaded.classList.toggle).toHaveBeenCalledWith('active', true);
-    expect(mockChipDownloaded.setAttribute).toHaveBeenCalledWith('aria-pressed', 'true');
   });
 
   it('renders Delete Download button in preview sheet when font is cached and handles deletion', async () => {
