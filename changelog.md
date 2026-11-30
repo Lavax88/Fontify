@@ -2,7 +2,9 @@
 
 ## v4.1.0 (versionCode 2004)
 
-* Fix missing special characters (fractions, subscripts, currency) by preserving stock RobotoStatic fallback and patching font_fallback.xml on Android 15+ alongside fonts.xml\n* Add smooth 0-100% animations for progress rings, download progress bars, and the reboot countdown\n* Remove the Downloaded filter chip from the Browse section
+* **Special Character Fallback Fix**: Preserved stock `RobotoStatic-Regular.ttf` (with `NotoSerif-Regular.ttf` fallback) and patched both `/system/etc/fonts.xml` and Android 15+ `/system/etc/font_fallback.xml` so missing glyphs (fractions, subscripts, currency) fall back cleanly instead of rendering tofu boxes.
+* **Smooth Progress Animations**: Added frame-rate-independent `0 → 100%` animations for apply progress rings, Browse/Emoji download bars, and the 5-second reboot countdown ring.
+* **Browse UI Cleanup**: Removed the `Downloaded` filter chip from the Browse filter bar.
 
 ## v4.0.0 (versionCode 2003)
 
