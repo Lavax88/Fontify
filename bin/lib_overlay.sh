@@ -50,7 +50,6 @@ populate_font_overlay() {
 
 populate_fallback_xml() {
     _fb_moddir="$1"
-    [ -f /system/etc/fonts.xml ] || return 0
     command -v awk >/dev/null 2>&1 || return 0
 
     _fb_font=""
@@ -62,19 +61,23 @@ populate_fallback_xml() {
     [ -n "$_fb_font" ] || return 0
 
     mkdir -p "$_fb_moddir/system/etc" 2>/dev/null
-    awk -v fb="$_fb_font" '
-        /<\/familyset>/ && !done {
-            print "    <family>"
-            print "        <font weight=\"400\" style=\"normal\">" fb "</font>"
-            print "    </family>"
-            done = 1
-        }
-        { print }
-    ' /system/etc/fonts.xml > "$_fb_moddir/system/etc/fonts.xml" 2>/dev/null
+    for _xml_src in /system/etc/fonts.xml /system/etc/font_fallback.xml; do
+        [ -f "$_xml_src" ] || continue
+        _xml_dest="$_fb_moddir/system/etc/$(basename "$_xml_src")"
+        awk -v fb="$_fb_font" '
+            /<\/familyset>/ && !done {
+                print "    <family>"
+                print "        <font weight=\"400\" style=\"normal\">" fb "</font>"
+                print "    </family>"
+                done = 1
+            }
+            { print }
+        ' "$_xml_src" > "$_xml_dest" 2>/dev/null
 
-    if [ ! -s "$_fb_moddir/system/etc/fonts.xml" ]; then
-        rm -f "$_fb_moddir/system/etc/fonts.xml" 2>/dev/null
-    fi
+        if [ ! -s "$_xml_dest" ] || ! grep -q "</familyset>" "$_xml_dest" 2>/dev/null; then
+            rm -f "$_xml_dest" 2>/dev/null
+        fi
+    done
 }
 
 populate_emoji_overlay() {

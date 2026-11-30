@@ -46,6 +46,7 @@ case "$ACTION" in
         # Clean any orphaned rules from legacy paths if present
         "$NM_BIN" rule del "/product/product/fonts/NotoColorEmoji.ttf" 2>/dev/null || true
         "$NM_BIN" rule del "/system/etc/fonts.xml" 2>/dev/null || true
+        "$NM_BIN" rule del "/system/etc/font_fallback.xml" 2>/dev/null || true
         "$NM_BIN" rule del "/product/product/fonts/GoogleSansFlex-Regular.ttf" 2>/dev/null || true
         # Native module loader automatically injects system, product, etc.
         if ! "$NM_BIN" module load "$MODDIR" 2>/dev/null; then
@@ -80,6 +81,7 @@ case "$ACTION" in
             done
         fi
         "$NM_BIN" rule del "/system/etc/fonts.xml" 2>/dev/null || true
+        "$NM_BIN" rule del "/system/etc/font_fallback.xml" 2>/dev/null || true
         "$NM_BIN" rule del "/product/product/fonts/GoogleSansFlex-Regular.ttf" 2>/dev/null || true
         # If emoji overlay still exists, re-sync to keep emoji rule active
         if [ -f "$MODDIR/data/custom_emoji.ttf" ]; then
@@ -95,6 +97,7 @@ case "$ACTION" in
         "$NM_BIN" rule del "/system/product/fonts/NotoColorEmoji.ttf" 2>/dev/null || true
         "$NM_BIN" rule del "/product/product/fonts/NotoColorEmoji.ttf" 2>/dev/null || true
         "$NM_BIN" rule del "/system/etc/fonts.xml" 2>/dev/null || true
+        "$NM_BIN" rule del "/system/etc/font_fallback.xml" 2>/dev/null || true
         "$NM_BIN" rule del "/product/product/fonts/GoogleSansFlex-Regular.ttf" 2>/dev/null || true
         ;;
     del)

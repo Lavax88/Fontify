@@ -17,6 +17,7 @@ describe('Shell Scripts Architecture & Safety Contracts', () => {
 
     expect(content).toContain('Roboto-Regular.ttf');
     expect(content).toContain('populate_fallback_xml()');
+    expect(content).toContain('font_fallback.xml');
     expect(content).not.toContain('cp -af "$_ov_src" "$_ov_moddir/system/fonts/RobotoStatic-Regular.ttf"');
     expect(content).toContain('rm -f "$_ov_moddir/system/fonts/RobotoStatic-Regular.ttf"');
     expect(content).toContain('*Clock*) continue ;;');
