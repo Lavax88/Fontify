@@ -10,12 +10,24 @@ until [ "$(getprop sys.boot_completed)" = "1" ]; do
     sleep 2
 done
 
-# Ensure SELinux context on system overlay is intact
+# Ensure SELinux context on system/product overlay is intact
 [ -d "$MODDIR/system" ] && chcon -R u:object_r:system_file:s0 "$MODDIR/system" 2>/dev/null
+[ -d "$MODDIR/product" ] && chcon -R u:object_r:system_file:s0 "$MODDIR/product" 2>/dev/null
 
-# Clean updatable font overrides and clear FontManagerService runtime table
-if command -v clear_android_font_caches >/dev/null 2>&1; then
-    clear_android_font_caches
-else
+# Clear FontManagerService runtime table and caches so GMS font updates do not override custom fonts
+if [ -f "$MODDIR/data/custom_font.ttf" ] && [ -s "$MODDIR/data/custom_font.ttf" ]; then
     cmd font clear 2>/dev/null || true
+    command -v clear_android_font_caches >/dev/null 2>&1 && clear_android_font_caches
+
+    # Guard against post-boot GMS font updates re-populating /data/fonts/files/
+    (
+        while [ ! -f "$MODDIR/disable" ] && [ -f "$MODDIR/data/custom_font.ttf" ] && [ -s "$MODDIR/data/custom_font.ttf" ]; do
+            if [ -f /data/fonts/config/config.xml ] || [ -n "$(ls -A /data/fonts/files 2>/dev/null)" ]; then
+                cmd font clear 2>/dev/null || true
+            fi
+            sleep 60
+        done
+    ) &
+else
+    command -v clear_android_font_caches >/dev/null 2>&1 && clear_android_font_caches
 fi

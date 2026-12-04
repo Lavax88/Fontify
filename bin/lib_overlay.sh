@@ -64,15 +64,20 @@ populate_fallback_xml() {
     for _xml_src in /system/etc/fonts.xml /system/etc/font_fallback.xml; do
         [ -f "$_xml_src" ] || continue
         _xml_dest="$_fb_moddir/system/etc/$(basename "$_xml_src")"
-        awk -v fb="$_fb_font" '
-            /<\/familyset>/ && !done {
-                print "    <family>"
-                print "        <font weight=\"400\" style=\"normal\">" fb "</font>"
-                print "    </family>"
-                done = 1
-            }
-            { print }
-        ' "$_xml_src" > "$_xml_dest" 2>/dev/null
+        if grep -q "fontify-fallback" "$_xml_src" 2>/dev/null; then
+            cp -af "$_xml_src" "$_xml_dest" 2>/dev/null
+        else
+            awk -v fb="$_fb_font" '
+                /<\/familyset>/ && !done {
+                    print "    <!-- fontify-fallback -->"
+                    print "    <family>"
+                    print "        <font weight=\"400\" style=\"normal\">" fb "</font>"
+                    print "    </family>"
+                    done = 1
+                }
+                { print }
+            ' "$_xml_src" > "$_xml_dest" 2>/dev/null
+        fi
 
         if [ ! -s "$_xml_dest" ] || ! grep -q "</familyset>" "$_xml_dest" 2>/dev/null; then
             rm -f "$_xml_dest" 2>/dev/null

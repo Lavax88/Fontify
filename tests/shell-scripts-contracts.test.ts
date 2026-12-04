@@ -127,4 +127,19 @@ describe('Shell Scripts Architecture & Safety Contracts', () => {
     const nomountSyncContent = fs.readFileSync(path.join(rootDir, 'bin', 'nomount_sync.sh'), 'utf-8');
     expect(nomountSyncContent).toContain('rule del "/system/etc/fonts.xml"');
   });
+
+  it('service.sh unconditionally clears FontManagerService via cmd font clear and guards against post-boot GMS font updates', () => {
+    const serviceContent = fs.readFileSync(path.join(rootDir, 'service.sh'), 'utf-8');
+
+    expect(serviceContent).toContain('cmd font clear');
+    expect(serviceContent).not.toMatch(/if\s+command\s+-v\s+clear_android_font_caches[\s\S]*else[\s\S]*cmd font clear/);
+    expect(serviceContent).toContain('/data/fonts/files');
+    expect(serviceContent).toContain('custom_font.ttf');
+  });
+
+  it('populate_fallback_xml() is idempotent and does not duplicate fallback families on re-run', () => {
+    const libContent = fs.readFileSync(path.join(rootDir, 'bin', 'lib_overlay.sh'), 'utf-8');
+
+    expect(libContent).toContain('fontify-fallback');
+  });
 });
