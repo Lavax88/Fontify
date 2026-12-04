@@ -5,7 +5,7 @@
 
 import { exec } from './shell';
 import { streamFontToDevice, cleanupTempFiles } from './transfer';
-import type { SystemStatus, ScriptActionResult, ApplyFontParams, ApplyEmojiParams, ExecResult } from './types';
+import type { SystemStatus, ScriptActionResult, ForceAppsResult, ApplyFontParams, ApplyEmojiParams, ExecResult } from './types';
 
 function moduleScriptCmd(scriptName: string, args = ''): string {
   const suffix = args ? ` ${args}` : '';
@@ -199,4 +199,32 @@ export async function findLocalDownload(patterns: string[]): Promise<string | nu
     }
   } catch (_) {}
   return null;
+}
+
+/**
+ * Toggles the experimental "Force Custom Font in Apps" overlay option.
+ */
+export async function setForceAppsEnabled(enabled: boolean): Promise<ForceAppsResult> {
+  const val = enabled ? '1' : '0';
+  const res = await exec(moduleScriptCmd('force_apps.sh', `set ${val}`), { timeoutMs: 5000 });
+
+  if (res.errno !== 0 && !res.stdout) {
+    throw new Error(`force_apps.sh failed (code ${res.errno}): ${res.stderr}`);
+  }
+
+  const trimmed = res.stdout.trim();
+  const jsonStart = trimmed.indexOf('{');
+  if (jsonStart >= 0) {
+    try {
+      const parsed = JSON.parse(trimmed.slice(jsonStart)) as ForceAppsResult;
+      if (typeof parsed.success === 'boolean') {
+        return parsed;
+      }
+    } catch (_) {}
+  }
+
+  return {
+    success: res.errno === 0,
+    enabled
+  };
 }

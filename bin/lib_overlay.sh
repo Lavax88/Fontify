@@ -45,7 +45,45 @@ populate_font_overlay() {
         done
     fi
 
+    if is_force_apps_enabled "$_ov_moddir"; then
+        if [ -d /system_ext/fonts ]; then
+            mkdir -p "$_ov_moddir/system/system_ext/fonts" 2>/dev/null
+            for _sf in /system_ext/fonts/*.ttf /system_ext/fonts/*.otf; do
+                [ -f "$_sf" ] || continue
+                _base="$(basename "$_sf")"
+                case "$_base" in
+                    *Clock*|*Emoji*|*Symbol*|*Icon*|*Math*) continue ;;
+                    GoogleSans*|Roboto*|OnePlusSans*|MiSans*|OPSans*|SamsungOne*|Inter*)
+                        cp -af "$_ov_src" "$_ov_moddir/system/system_ext/fonts/$_base" 2>/dev/null
+                        ;;
+                esac
+            done
+        fi
+    else
+        rm -rf "$_ov_moddir/system/system_ext" 2>/dev/null
+    fi
+
     populate_fallback_xml "$_ov_moddir"
+}
+
+is_force_apps_enabled() {
+    _fa_moddir="$1"
+    [ -f "$_fa_moddir/data/force_apps.conf" ] && grep -q "^enabled=1" "$_fa_moddir/data/force_apps.conf" 2>/dev/null
+}
+
+sync_gms_font_cache() {
+    _gms_moddir="$1"
+    _gms_font="$_gms_moddir/data/custom_font.ttf"
+    is_force_apps_enabled "$_gms_moddir" || return 0
+    [ -f "$_gms_font" ] && [ -s "$_gms_font" ] || return 0
+
+    if [ -d /data/data/com.google.android.gms/files/fonts ]; then
+        find /data/data/com.google.android.gms/files/fonts -type f \( -name "*.ttf" -o -name "*.otf" \) 2>/dev/null | while IFS= read -r _f; do
+            [ -f "$_f" ] && cat "$_gms_font" > "$_f" 2>/dev/null || true
+        done
+    fi
+
+    rm -rf /data/data/com.android.vending/cache/fonts* 2>/dev/null
 }
 
 populate_fallback_xml() {
@@ -60,14 +98,33 @@ populate_fallback_xml() {
     fi
     [ -n "$_fb_font" ] || return 0
 
+    _force_apps=0
+    is_force_apps_enabled "$_fb_moddir" && _force_apps=1
+
     mkdir -p "$_fb_moddir/system/etc" 2>/dev/null
     for _xml_src in /system/etc/fonts.xml /system/etc/font_fallback.xml; do
         [ -f "$_xml_src" ] || continue
         _xml_dest="$_fb_moddir/system/etc/$(basename "$_xml_src")"
-        if grep -q "fontify-fallback" "$_xml_src" 2>/dev/null; then
+        if [ "$_force_apps" -eq 0 ] && grep -q "fontify-fallback" "$_xml_src" 2>/dev/null; then
             cp -af "$_xml_src" "$_xml_dest" 2>/dev/null
         else
-            awk -v fb="$_fb_font" '
+            awk -v fb="$_fb_font" -v force="$_force_apps" '
+                /<family/ {
+                    in_target = 0
+                    if (force == 1) {
+                        low = tolower($0)
+                        if (low ~ /name="(sans-serif[^"]*|google-sans[^"]*|product-sans[^"]*|roboto[^"]*)"/ &&
+                            low !~ /(emoji|symbol|math|clock|monospace|serif-monospace)/) {
+                            in_target = 1
+                        }
+                    }
+                }
+                /<\/family>/ { in_target = 0 }
+                {
+                    if (force == 1 && in_target == 1 && $0 ~ /<font[^>]*>[^<]+\.(ttf|otf)<\/font>/) {
+                        sub(/>[^<]+\.(ttf|otf)<\/font>/, ">Roboto-Regular.ttf</font>")
+                    }
+                }
                 /<\/familyset>/ && !done {
                     print "    <!-- fontify-fallback -->"
                     print "    <family>"

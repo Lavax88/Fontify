@@ -10,13 +10,14 @@ import { FontEngine } from '../font/engine';
 import { applySelectedFont } from './customize';
 import { applySelectedEmoji } from './emoji';
 
-export type FontifyTab = 'overview' | 'browse' | 'customize' | 'emoji';
+export type FontifyTab = 'overview' | 'browse' | 'customize' | 'emoji' | 'preferences';
 
 export const TAB_ORDER: FontifyTab[] = [
   'overview',
   'browse',
   'customize',
-  'emoji'
+  'emoji',
+  'preferences'
 ];
 
 export function getTabOffset(targetTab: FontifyTab, containerWidth: number): number {
@@ -53,7 +54,7 @@ type SwipeGestureElementLike = HTMLElement & {
 };
 
 const EXCLUDED_SWIPE_SELECTOR =
-  'm3e-bottom-sheet, m3e-dialog, m3e-slider, m3e-slider-thumb, m3e-search-bar, m3e-button-group, m3e-filter-chip-set, m3e-split-pane, input[type="range"], [contenteditable="true"], .emoji-category-bar, .emoji-showcase-grid, .m3-presets-scroll, #browse-search-input, .browse-filter-row, #browse-preview-sheet, .specimen-box';
+  'm3e-bottom-sheet, m3e-dialog, m3e-select, m3e-switch, m3e-slider, m3e-slider-thumb, m3e-search-bar, m3e-button-group, m3e-filter-chip-set, m3e-split-pane, input[type="range"], [contenteditable="true"], .emoji-category-bar, .emoji-showcase-grid, .m3-presets-scroll, #browse-search-input, .browse-filter-row, #browse-preview-sheet, .specimen-box';
 
 let activeSlideToTab: ((targetTab: FontifyTab, immediate?: boolean) => void) | null = null;
 
@@ -273,7 +274,7 @@ export function initNavigation(): { destroy: () => void } {
     const state = store.getState();
     const tab = state.currentTab;
 
-    if (tab === 'overview' || tab === 'browse') {
+    if (tab === 'overview' || tab === 'browse' || tab === 'preferences') {
       cluster.classList.add('hidden');
       fabMenu?.hide?.(false);
       return;

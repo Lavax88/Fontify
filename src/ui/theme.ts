@@ -8,6 +8,50 @@ import { setWindowDecor } from '../bridge/shell';
 
 export const DEFAULT_SEED_COLOR = '#386a20';
 
+export type ThemeScheme = 'auto' | 'light' | 'dark';
+export type ThemeVariant =
+  | 'tonal-spot'
+  | 'expressive'
+  | 'vibrant'
+  | 'neutral'
+  | 'monochrome'
+  | 'fidelity'
+  | 'content'
+  | 'rainbow'
+  | 'fruit-salad';
+
+const THEME_SCHEME_KEY = 'fontify_theme_scheme';
+const THEME_VARIANT_KEY = 'fontify_theme_variant';
+
+const VALID_SCHEMES: ReadonlySet<string> = new Set(['auto', 'light', 'dark']);
+const VALID_VARIANTS: ReadonlySet<string> = new Set([
+  'tonal-spot',
+  'expressive',
+  'vibrant',
+  'neutral',
+  'monochrome',
+  'fidelity',
+  'content',
+  'rainbow',
+  'fruit-salad'
+]);
+
+function readStoredScheme(): ThemeScheme {
+  try {
+    const val = localStorage.getItem(THEME_SCHEME_KEY);
+    if (val && VALID_SCHEMES.has(val)) return val as ThemeScheme;
+  } catch (_) {}
+  return 'auto';
+}
+
+function readStoredVariant(): ThemeVariant {
+  try {
+    const val = localStorage.getItem(THEME_VARIANT_KEY);
+    if (val && VALID_VARIANTS.has(val)) return val as ThemeVariant;
+  } catch (_) {}
+  return 'tonal-spot';
+}
+
 function isHexColor(val: string): boolean {
   return /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(val.trim());
 }
@@ -15,15 +59,47 @@ function isHexColor(val: string): boolean {
 export class ThemeManager {
   private mediaQuery: MediaQueryList | null = null;
   private changeListener: (() => void) | null = null;
+  private scheme: ThemeScheme = 'auto';
+  private variant: ThemeVariant = 'tonal-spot';
 
   public init(): void {
+    this.scheme = readStoredScheme();
+    this.variant = readStoredVariant();
     this.setupThemeWatcher();
     this.injectUserStyles();
     this.syncM3eTheme();
     this.updateDecor();
   }
 
+  public getScheme(): ThemeScheme {
+    return this.scheme;
+  }
+
+  public getVariant(): ThemeVariant {
+    return this.variant;
+  }
+
+  public setScheme(scheme: ThemeScheme): void {
+    this.scheme = VALID_SCHEMES.has(scheme) ? scheme : 'auto';
+    try {
+      localStorage.setItem(THEME_SCHEME_KEY, this.scheme);
+    } catch (_) {}
+    this.syncM3eTheme();
+    this.updateDecor();
+  }
+
+  public setVariant(variant: ThemeVariant): void {
+    this.variant = VALID_VARIANTS.has(variant) ? variant : 'tonal-spot';
+    try {
+      localStorage.setItem(THEME_VARIANT_KEY, this.variant);
+    } catch (_) {}
+    this.syncM3eTheme();
+    this.updateDecor();
+  }
+
   public isDark(): boolean {
+    if (this.scheme === 'dark') return true;
+    if (this.scheme === 'light') return false;
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
       return true;
     }
@@ -39,6 +115,9 @@ export class ThemeManager {
 
     const appTheme = document.getElementById('app-theme');
     if (!appTheme) return;
+
+    appTheme.setAttribute('scheme', this.scheme);
+    appTheme.setAttribute('variant', this.variant);
 
     try {
       const rootStyles = getComputedStyle(document.documentElement);

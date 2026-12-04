@@ -12,9 +12,10 @@ import {
   restoreEmojiStock as runRestoreEmojiStock,
   rebootDevice as runRebootDevice,
   fullRebootDevice as runFullRebootDevice,
-  findLocalDownload
+  findLocalDownload,
+  setForceAppsEnabled as runSetForceAppsEnabled
 } from './scripts';
-import type { SystemStatus, ScriptActionResult, ApplyFontParams, ApplyEmojiParams } from './types';
+import type { SystemStatus, ScriptActionResult, ForceAppsResult, ApplyFontParams, ApplyEmojiParams } from './types';
 import { store, Store } from '../state/store';
 import { saveCachedStatus } from '../state/cache';
 import { showConfirmDialog, runApplyWorkflow, type DialogOptions, type ApplyWorkflowOptions } from '../ui/components/dialog';
@@ -321,6 +322,29 @@ export class SystemFontService {
 
   public async checkLocalDownload(patterns: string[]): Promise<string | null> {
     return findLocalDownload(patterns);
+  }
+
+  public async setForceAppsEnabled(enabled: boolean): Promise<ForceAppsResult> {
+    const result = await runSetForceAppsEnabled(enabled);
+    if (!result.success) {
+      throw new Error(result.error || 'Failed to update Force Custom Font in Apps setting.');
+    }
+
+    const nextStatus = {
+      ...this.appStore.getState().status,
+      force_apps_enabled: result.enabled
+    };
+    this.appStore.setState({
+      status: nextStatus,
+      ...(result.reboot_required ? { rebootRequired: true, pendingFont: true } : {})
+    });
+    this.promptAdapter.notify(
+      result.reboot_required
+        ? `Force Custom Font in Apps ${result.enabled ? 'enabled' : 'disabled'}. Reboot to apply.`
+        : `Force Custom Font in Apps ${result.enabled ? 'enabled' : 'disabled'}.`
+    );
+
+    return result;
   }
 }
 

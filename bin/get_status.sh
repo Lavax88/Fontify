@@ -40,6 +40,11 @@ if [ -f "$BACKUP_DIR/backup_info.json" ]; then
     BACKUP_EXISTS=true
 fi
 
+FORCE_APPS_ENABLED=false
+if is_force_apps_enabled "$MODDIR"; then
+    FORCE_APPS_ENABLED=true
+fi
+
 CURRENT_CONFIG="{}"
 if [ -f "$DATA_DIR/current_font.json" ]; then
     CURRENT_CONFIG=$(cat "$DATA_DIR/current_font.json" 2>/dev/null || echo "{}")
@@ -68,6 +73,7 @@ cat <<EOF
   "active_font_name": "$ACTIVE_FONT_NAME",
   "emoji_active": $EMOJI_ACTIVE,
   "active_emoji_name": "$ACTIVE_EMOJI_NAME",
+  "force_apps_enabled": $FORCE_APPS_ENABLED,
   "backup_exists": $BACKUP_EXISTS,
   "config": $CURRENT_CONFIG,
   "emoji_config": $CURRENT_EMOJI_CONFIG,

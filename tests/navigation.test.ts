@@ -22,12 +22,13 @@ describe('Navigation & Chrome Coordinator', () => {
     vi.restoreAllMocks();
   });
 
-  it('defines 4 tabs in order and calculates ViewPager offsets', () => {
-    expect(TAB_ORDER).toEqual(['overview', 'browse', 'customize', 'emoji']);
+  it('defines 5 tabs in order and calculates ViewPager offsets', () => {
+    expect(TAB_ORDER).toEqual(['overview', 'browse', 'customize', 'emoji', 'preferences']);
     expect(getTabOffset('overview', 360)).toBe(0);
     expect(getTabOffset('browse', 360)).toBe(-360);
     expect(getTabOffset('customize', 360)).toBe(-720);
     expect(getTabOffset('emoji', 360)).toBe(-1080);
+    expect(getTabOffset('preferences', 360)).toBe(-1440);
   });
 
   it('gracefully handles missing DOM elements without throwing', () => {

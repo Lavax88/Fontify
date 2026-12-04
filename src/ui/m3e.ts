@@ -28,6 +28,8 @@ import '@m3e/web/bottom-sheet';
 import '@m3e/web/snackbar';
 import '@m3e/web/heading';
 import '@m3e/web/badge';
+import '@m3e/web/switch';
+import '@m3e/web/select';
 
 // Tree-shaken SVG icon registrations (each includes both outlined & filled variants)
 import '@m3e/icons/outlined/home';
@@ -47,3 +49,5 @@ import '@m3e/icons/outlined/check_circle';
 import '@m3e/icons/outlined/error';
 import '@m3e/icons/outlined/warning';
 import '@m3e/icons/outlined/refresh';
+import '@m3e/icons/outlined/settings';
+import '@m3e/icons/outlined/open_in_new';

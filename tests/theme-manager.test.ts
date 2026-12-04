@@ -27,4 +27,17 @@ describe('ThemeManager (Deep Module)', () => {
   it('destroy() safely cleans up listeners', () => {
     expect(() => themeManager.destroy()).not.toThrow();
   });
+
+  it('setScheme() and setVariant() update scheme, variant, and isDark()', () => {
+    themeManager.setScheme('light');
+    expect(themeManager.getScheme()).toBe('light');
+    expect(themeManager.isDark()).toBe(false);
+
+    themeManager.setScheme('dark');
+    expect(themeManager.getScheme()).toBe('dark');
+    expect(themeManager.isDark()).toBe(true);
+
+    themeManager.setVariant('expressive');
+    expect(themeManager.getVariant()).toBe('expressive');
+  });
 });

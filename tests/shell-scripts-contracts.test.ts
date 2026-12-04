@@ -141,5 +141,16 @@ describe('Shell Scripts Architecture & Safety Contracts', () => {
     const libContent = fs.readFileSync(path.join(rootDir, 'bin', 'lib_overlay.sh'), 'utf-8');
 
     expect(libContent).toContain('fontify-fallback');
+    expect(libContent).toContain('is_force_apps_enabled');
+    expect(libContent).toContain('sync_gms_font_cache');
+    expect(libContent).toContain('/system_ext/fonts');
+  });
+
+  it('force_apps.sh manages force_apps.conf and stages pending overlay rebuild', () => {
+    const forceAppsContent = fs.readFileSync(path.join(rootDir, 'bin', 'force_apps.sh'), 'utf-8');
+
+    expect(forceAppsContent).toContain('force_apps.conf');
+    expect(forceAppsContent).toContain('.staged_font_pending');
+    expect(forceAppsContent).toContain('is_force_apps_enabled');
   });
 });

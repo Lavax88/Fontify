@@ -52,12 +52,12 @@
 
 .viewpager-track {
   display: flex;
-  width: 400%;
+  width: 500%;
   height: 100%;
 }
 
 .tab-view {
-  width: 25%;
+  width: 20%;
   height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
@@ -782,8 +782,11 @@ m3e-snackbar {
   filter: blur(8px);
 }
 
-#credits-body {
-  display: block;
-  max-height: 55vh;
-  overflow-y: auto;
+.pref-select {
+  min-width: 132px;
+  max-width: 168px;
+}
+
+#view-preferences m3e-list-item {
+  --m3e-list-item-trailing-space: 12px;
 }

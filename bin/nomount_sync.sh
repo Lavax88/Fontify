@@ -34,6 +34,7 @@ sync_tree() {
         vpath="${prefix}${rel}"
         case "$vpath" in
             /system/product/*) vpath="/product/${vpath#/system/product/}" ;;
+            /system/system_ext/*) vpath="/system_ext/${vpath#/system/system_ext/}" ;;
         esac
         "$NM_BIN" rule add "$vpath" "$f" 2>/dev/null || true
     done
@@ -48,6 +49,14 @@ case "$ACTION" in
         "$NM_BIN" rule del "/system/etc/fonts.xml" 2>/dev/null || true
         "$NM_BIN" rule del "/system/etc/font_fallback.xml" 2>/dev/null || true
         "$NM_BIN" rule del "/product/product/fonts/GoogleSansFlex-Regular.ttf" 2>/dev/null || true
+        if [ -d /system_ext/fonts ]; then
+            for sf in /system_ext/fonts/*.ttf /system_ext/fonts/*.otf; do
+                [ -f "$sf" ] || continue
+                base="$(basename "$sf")"
+                "$NM_BIN" rule del "/system_ext/fonts/$base" 2>/dev/null || true
+                "$NM_BIN" rule del "/system/system_ext/fonts/$base" 2>/dev/null || true
+            done
+        fi
         # Native module loader automatically injects system, product, etc.
         if ! "$NM_BIN" module load "$MODDIR" 2>/dev/null; then
             # Fallback to manual sync_tree if module load is not supported
@@ -83,6 +92,14 @@ case "$ACTION" in
         "$NM_BIN" rule del "/system/etc/fonts.xml" 2>/dev/null || true
         "$NM_BIN" rule del "/system/etc/font_fallback.xml" 2>/dev/null || true
         "$NM_BIN" rule del "/product/product/fonts/GoogleSansFlex-Regular.ttf" 2>/dev/null || true
+        if [ -d /system_ext/fonts ]; then
+            for sf in /system_ext/fonts/*.ttf /system_ext/fonts/*.otf; do
+                [ -f "$sf" ] || continue
+                base="$(basename "$sf")"
+                "$NM_BIN" rule del "/system_ext/fonts/$base" 2>/dev/null || true
+                "$NM_BIN" rule del "/system/system_ext/fonts/$base" 2>/dev/null || true
+            done
+        fi
         # If emoji overlay still exists, re-sync to keep emoji rule active
         if [ -f "$MODDIR/data/custom_emoji.ttf" ]; then
             "$NM_BIN" module unload "$MODDIR" 2>/dev/null || true
@@ -99,6 +116,14 @@ case "$ACTION" in
         "$NM_BIN" rule del "/system/etc/fonts.xml" 2>/dev/null || true
         "$NM_BIN" rule del "/system/etc/font_fallback.xml" 2>/dev/null || true
         "$NM_BIN" rule del "/product/product/fonts/GoogleSansFlex-Regular.ttf" 2>/dev/null || true
+        if [ -d /system_ext/fonts ]; then
+            for sf in /system_ext/fonts/*.ttf /system_ext/fonts/*.otf; do
+                [ -f "$sf" ] || continue
+                base="$(basename "$sf")"
+                "$NM_BIN" rule del "/system_ext/fonts/$base" 2>/dev/null || true
+                "$NM_BIN" rule del "/system/system_ext/fonts/$base" 2>/dev/null || true
+            done
+        fi
         ;;
     del)
         if [ -n "$2" ]; then

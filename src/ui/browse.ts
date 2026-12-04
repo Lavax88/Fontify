@@ -61,10 +61,6 @@ type BottomSheetLike = HTMLElement & {
   show?: (detent?: number) => void;
   hide?: () => void;
 };
-type DialogLike = HTMLElement & {
-  show?: () => void;
-  hide?: () => void;
-};
 
 const browseProgressAnimator = new SmoothProgressAnimator({
   min: 0,
@@ -889,17 +885,6 @@ export async function handleOpenInCustomize(item: BrowseItem, variant?: FontVari
   }
 }
 
-function setupCreditsDialog(): void {
-  const btnCredits = document.getElementById('btn-credits');
-  const creditsDialog = document.getElementById('credits-dialog') as DialogLike | null;
-
-  if (!btnCredits || !creditsDialog) return;
-
-  btnCredits.addEventListener('click', () => {
-    creditsDialog.show?.();
-  });
-}
-
 export function setupBrowseTab(): void {
   const searchBar = document.getElementById('browse-search-bar');
   const searchInput = document.getElementById('browse-search-input') as HTMLInputElement | null;
@@ -1030,10 +1015,7 @@ export function setupBrowseTab(): void {
     });
   }
 
-  // 7. Credits dialog wiring
-  setupCreditsDialog();
-
-  // 8. Initial catalog render
+  // 7. Initial catalog render
   refreshCatalogGrid(true);
 
   // 9. Background online catalog synchronization (silent)

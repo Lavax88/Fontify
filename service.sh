@@ -18,6 +18,7 @@ done
 if [ -f "$MODDIR/data/custom_font.ttf" ] && [ -s "$MODDIR/data/custom_font.ttf" ]; then
     cmd font clear 2>/dev/null || true
     command -v clear_android_font_caches >/dev/null 2>&1 && clear_android_font_caches
+    command -v sync_gms_font_cache >/dev/null 2>&1 && sync_gms_font_cache "$MODDIR"
 
     # Guard against post-boot GMS font updates re-populating /data/fonts/files/
     (
@@ -25,6 +26,7 @@ if [ -f "$MODDIR/data/custom_font.ttf" ] && [ -s "$MODDIR/data/custom_font.ttf" 
             if [ -f /data/fonts/config/config.xml ] || [ -n "$(ls -A /data/fonts/files 2>/dev/null)" ]; then
                 cmd font clear 2>/dev/null || true
             fi
+            command -v sync_gms_font_cache >/dev/null 2>&1 && sync_gms_font_cache "$MODDIR"
             sleep 60
         done
     ) &
