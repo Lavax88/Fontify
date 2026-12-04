@@ -71,15 +71,36 @@ is_force_apps_enabled() {
     [ -f "$_fa_moddir/data/force_apps.conf" ] && grep -q "^enabled=1" "$_fa_moddir/data/force_apps.conf" 2>/dev/null
 }
 
+unsync_gms_font_cache() {
+    if [ -r /proc/mounts ]; then
+        awk '$2 ~ /^\/data\/data\/com\.google\.android\.gms\/files\/fonts\// { print $2 }' /proc/mounts 2>/dev/null | while IFS= read -r _mp; do
+            umount "$_mp" 2>/dev/null || umount -l "$_mp" 2>/dev/null || true
+        done
+    fi
+}
+
 sync_gms_font_cache() {
     _gms_moddir="$1"
     _gms_font="$_gms_moddir/data/custom_font.ttf"
-    is_force_apps_enabled "$_gms_moddir" || return 0
+    if ! is_force_apps_enabled "$_gms_moddir"; then
+        unsync_gms_font_cache
+        return 0
+    fi
     [ -f "$_gms_font" ] && [ -s "$_gms_font" ] || return 0
+
+    chmod 644 "$_gms_font" 2>/dev/null
+    chcon u:object_r:system_file:s0 "$_gms_font" 2>/dev/null
 
     if [ -d /data/data/com.google.android.gms/files/fonts ]; then
         find /data/data/com.google.android.gms/files/fonts -type f \( -name "*.ttf" -o -name "*.otf" \) 2>/dev/null | while IFS= read -r _f; do
-            [ -f "$_f" ] && cat "$_gms_font" > "$_f" 2>/dev/null || true
+            [ -f "$_f" ] || continue
+            case "$(basename "$_f")" in
+                *Emoji*|*Icon*|*Symbol*|*Clock*|*Math*) continue ;;
+            esac
+            if ! grep -Fq " $_f " /proc/mounts 2>/dev/null; then
+                cat "$_gms_font" > "$_f" 2>/dev/null || true
+                mount -o bind "$_gms_font" "$_f" 2>/dev/null || true
+            fi
         done
     fi
 
