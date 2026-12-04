@@ -1,21 +1,21 @@
 @import url('https://mui.kernelsu.org/internal/insets.css');
 @import url('https://mui.kernelsu.org/internal/colors.css');
 
-:root {
+:where(:root) {
   /* Edge-to-edge Insets with Desktop/Dev fallbacks */
   --top-inset: var(--window-inset-top, 0px);
   --bottom-inset: var(--window-inset-bottom, 0px);
   --md-ref-typeface-plain: system-ui, -apple-system, sans-serif;
   --md-ref-typeface-brand: system-ui, -apple-system, sans-serif;
 
-  /* Fallback surface tokens before m3e-theme hydrates */
+  /* Fallback surface tokens before m3e-theme hydrates (0 specificity so m3e-theme html{} wins) */
   --md-sys-color-surface: var(--surface, #f8faf0);
   --md-sys-color-on-surface: var(--onSurface, #191d17);
   --md-sys-color-primary: var(--primary, #386a20);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :where(:root) {
     --md-sys-color-surface: var(--surface, #11140e);
     --md-sys-color-on-surface: var(--onSurface, #e1e4da);
     --md-sys-color-primary: var(--primary, #9cd67d);
