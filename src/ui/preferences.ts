@@ -6,6 +6,7 @@
 import { store } from '../state/store';
 import { fontService } from '../bridge/service';
 import { themeManager, type ThemeScheme, type ThemeVariant } from './theme';
+import { openExternalUrl } from '../bridge/shell';
 import { showToast } from './components/toast';
 
 type SwitchElement = HTMLElement & { checked: boolean; disabled: boolean };
@@ -77,6 +78,18 @@ export function setupPreferencesTab(): void {
       if (next) {
         themeManager.setVariant(next);
       }
+    });
+  }
+
+  const creditsCarousel = document.getElementById('credits-carousel');
+  if (creditsCarousel) {
+    creditsCarousel.addEventListener('click', (e: Event) => {
+      const link = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a.credit-icon-link');
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (!href) return;
+      e.preventDefault();
+      void openExternalUrl(href);
     });
   }
 }
