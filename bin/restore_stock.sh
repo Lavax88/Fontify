@@ -39,7 +39,7 @@ fi
 
 # 3. Clean font caches and updatable font overrides from storage.
 # NoMount VFS rules are safely synchronized on next boot by post-fs-data.sh.
-unsync_gms_font_cache
+unsync_gms_font_cache "$MODDIR"
 clear_android_font_caches
 
 echo '{"success": true, "message": "Custom font removed and stock font restored. Please reboot to apply."}'

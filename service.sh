@@ -31,6 +31,6 @@ if [ -f "$MODDIR/data/custom_font.ttf" ] && [ -s "$MODDIR/data/custom_font.ttf" 
         done
     ) &
 else
-    command -v unsync_gms_font_cache >/dev/null 2>&1 && unsync_gms_font_cache
+    command -v unsync_gms_font_cache >/dev/null 2>&1 && unsync_gms_font_cache "$MODDIR"
     command -v clear_android_font_caches >/dev/null 2>&1 && clear_android_font_caches
 fi
