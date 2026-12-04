@@ -1,5 +1,10 @@
 # Fontify Changelog
 
+## v4.2.0 (versionCode 2005)
+
+* **GMS Font Override Fix**: Unconditionally clear Android's FontManagerService runtime table via \cmd font clear\ at boot and guard against post-boot Google Play Services font updates in \/data/fonts/files/\ so custom fonts remain active across text inputs and system UI.
+* **Idempotent Fallback XML Patching**: Prevent duplicate \RobotoStatic-Regular.ttf\ fallback entries when re-running overlay generation on an already-mounted system.
+
 ## v4.1.0 (versionCode 2004)
 
 * **Special Character Fallback Fix**: Preserved stock `RobotoStatic-Regular.ttf` (with `NotoSerif-Regular.ttf` fallback) and patched both `/system/etc/fonts.xml` and Android 15+ `/system/etc/font_fallback.xml` so missing glyphs (fractions, subscripts, currency) fall back cleanly instead of rendering tofu boxes.
