@@ -418,12 +418,11 @@ export function openPreviewSheet(item: BrowseItem): void {
               <img id="preview-emoji-img" class="browse-emoji-specimen-img" src="${escapeHtml(item.thumbnailUrl)}" alt="${escapeHtml(item.name)}" style="display: none;" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src=this.src.replace('cdn.jsdelivr.net/gh/zFont/Host@main','raw.githubusercontent.com/zFont/Host/main');}" />
               <span style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); margin-top: 8px;">Authentic ${escapeHtml(item.name)} glyph rendering</span>
              </div>`
-          : ''
+          : `<div
+              id="preview-specimen-box"
+              class="browse-preview-specimen ${isEmoji ? 'browse-specimen-emoji' : 'browse-specimen-text'}"
+            >${escapeHtml(defaultSpecimen)}</div>`
       }
-      <div
-        id="preview-specimen-box"
-        class="browse-preview-specimen ${isEmoji ? 'browse-specimen-emoji' : 'browse-specimen-text'}"
-      >${escapeHtml(defaultSpecimen)}</div>
     </div>
 
     <!-- In-Modal Download Progress Bar (Wavy Expressive) -->

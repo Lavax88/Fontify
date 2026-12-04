@@ -245,11 +245,10 @@ The quick brown fox jumps over the lazy dog.`,m=``;if((l||f.length>1)&&(m=`
               </div>
               <img id="preview-emoji-img" class="browse-emoji-specimen-img" src="${AA(e.thumbnailUrl)}" alt="${AA(e.name)}" style="display: none;" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src=this.src.replace('cdn.jsdelivr.net/gh/zFont/Host@main','raw.githubusercontent.com/zFont/Host/main');}" />
               <span style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); margin-top: 8px;">Authentic ${AA(e.name)} glyph rendering</span>
-             </div>`:``}
-      <div
-        id="preview-specimen-box"
-        class="browse-preview-specimen ${c?`browse-specimen-emoji`:`browse-specimen-text`}"
-      >${AA(p)}</div>
+             </div>`:`<div
+              id="preview-specimen-box"
+              class="browse-preview-specimen ${c?`browse-specimen-emoji`:`browse-specimen-text`}"
+            >${AA(p)}</div>`}
     </div>
 
     <!-- In-Modal Download Progress Bar (Wavy Expressive) -->
