@@ -3,7 +3,8 @@ import {
   TAB_ORDER,
   getTabOffset,
   initNavigation,
-  navigateToTab
+  navigateToTab,
+  setCustomizeMode
 } from '../src/ui/navigation';
 import { store } from '../src/state/store';
 
@@ -22,13 +23,12 @@ describe('Navigation & Chrome Coordinator', () => {
     vi.restoreAllMocks();
   });
 
-  it('defines 5 tabs in order and calculates ViewPager offsets', () => {
-    expect(TAB_ORDER).toEqual(['overview', 'browse', 'customize', 'emoji', 'preferences']);
+  it('defines 4 tabs in order and calculates ViewPager offsets', () => {
+    expect(TAB_ORDER).toEqual(['overview', 'browse', 'customize', 'preferences']);
     expect(getTabOffset('overview', 360)).toBe(0);
     expect(getTabOffset('browse', 360)).toBe(-360);
     expect(getTabOffset('customize', 360)).toBe(-720);
-    expect(getTabOffset('emoji', 360)).toBe(-1080);
-    expect(getTabOffset('preferences', 360)).toBe(-1440);
+    expect(getTabOffset('preferences', 360)).toBe(-1080);
   });
 
   it('gracefully handles missing DOM elements without throwing', () => {
@@ -155,14 +155,18 @@ describe('Navigation & Chrome Coordinator', () => {
     expect(mockFabApply.disabled).toBe(false);
     expect(mockFabReset.disabled).toBe(false);
 
-    // Navigate to emoji -> shows Apply Emoji label
-    navigateToTab('emoji');
-    expect(mockTrack.style.transform).toBe('translate3d(-1080px, 0, 0)');
+    // Switch Customize mode to emoji -> shows Apply Emoji label
+    setCustomizeMode('emoji');
     expect(mockFabApplyLabel.textContent).toBe('Apply Emoji');
     expect(mockFabApply.disabled).toBe(true);
 
     store.setState({ emojiBuffer: new ArrayBuffer(8) });
     expect(mockFabApply.disabled).toBe(false);
+
+    // Navigate to preferences -> hides FAB cluster
+    navigateToTab('preferences');
+    expect(mockTrack.style.transform).toBe('translate3d(-1080px, 0, 0)');
+    expect(mockCluster.classList.contains('hidden')).toBe(true);
 
     // Width-only resize guard
     const resizeHandler = windowListeners['resize'];

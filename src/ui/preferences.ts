@@ -1,7 +1,6 @@
 /**
  * Fontify - Preferences Tab Controller (M3E Expressive)
- * Manages Experimental app font forcing, Appearance (theme scheme & Material color variant),
- * and Credits links.
+ * Manages Experimental app font forcing and Appearance (theme scheme & palette variant).
  */
 
 import { store } from '../state/store';
@@ -11,10 +10,25 @@ import { showToast } from './components/toast';
 
 type SwitchElement = HTMLElement & { checked: boolean; disabled: boolean };
 type SelectElement = HTMLElement & { value: string };
+type ToggleButtonElement = HTMLElement & { selected?: boolean };
+
+function syncSchemeButtons(group: HTMLElement, activeScheme: ThemeScheme): void {
+  group.querySelectorAll<ToggleButtonElement>('.theme-scheme-btn').forEach(btn => {
+    const isSelected = btn.getAttribute('data-scheme') === activeScheme;
+    btn.classList.toggle('active', isSelected);
+    btn.selected = isSelected;
+    if (isSelected) {
+      btn.setAttribute('selected', '');
+    } else {
+      btn.removeAttribute('selected');
+    }
+    btn.setAttribute('aria-pressed', String(isSelected));
+  });
+}
 
 export function setupPreferencesTab(): void {
   const forceAppsSwitch = document.getElementById('toggle-force-apps') as SwitchElement | null;
-  const schemeSelect = document.getElementById('pref-theme-scheme') as SelectElement | null;
+  const schemeGroup = document.getElementById('pref-theme-scheme-group');
   const variantSelect = document.getElementById('pref-theme-variant') as SelectElement | null;
 
   if (forceAppsSwitch) {
@@ -44,13 +58,15 @@ export function setupPreferencesTab(): void {
     );
   }
 
-  if (schemeSelect) {
-    schemeSelect.value = themeManager.getScheme();
-    schemeSelect.addEventListener('change', () => {
-      const next = schemeSelect.value as ThemeScheme;
-      if (next) {
-        themeManager.setScheme(next);
-      }
+  if (schemeGroup) {
+    syncSchemeButtons(schemeGroup, themeManager.getScheme());
+    schemeGroup.addEventListener('click', (e: Event) => {
+      const target = (e.target as HTMLElement | null)?.closest<ToggleButtonElement>('.theme-scheme-btn');
+      if (!target) return;
+      const next = target.getAttribute('data-scheme') as ThemeScheme | null;
+      if (!next) return;
+      themeManager.setScheme(next);
+      syncSchemeButtons(schemeGroup, themeManager.getScheme());
     });
   }
 

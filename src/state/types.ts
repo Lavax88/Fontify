@@ -6,7 +6,8 @@ import type { FontInfo } from '../font/types';
 import type { DeviceInfo, SystemStatus } from '../bridge/types';
 
 export interface AppState {
-  currentTab: 'overview' | 'browse' | 'customize' | 'emoji' | 'preferences';
+  currentTab: 'overview' | 'browse' | 'customize' | 'preferences';
+  customizeMode: 'font' | 'emoji';
 
   // System status from disk
   status: SystemStatus;

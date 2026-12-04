@@ -37,7 +37,7 @@ import type {
   BrowseItem,
   FontVariant
 } from '../browse/types';
-import { navigateToTab } from './navigation';
+import { navigateToTab, setCustomizeMode } from './navigation';
 
 const controller = new BrowseController();
 const state = controller.state;
@@ -866,6 +866,7 @@ export async function handleOpenInCustomize(item: BrowseItem, variant?: FontVari
     closePreviewSheet();
 
     // Switch to customize tab
+    setCustomizeMode('font');
     navigateToTab('customize');
 
     const variantLabel = isVarSelected ? 'Variable' : `${targetWeight}`;

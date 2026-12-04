@@ -51,3 +51,6 @@ import '@m3e/icons/outlined/warning';
 import '@m3e/icons/outlined/refresh';
 import '@m3e/icons/outlined/settings';
 import '@m3e/icons/outlined/open_in_new';
+import '@m3e/icons/outlined/person';
+import '@m3e/icons/outlined/code';
+import '@m3e/icons/outlined/language';
