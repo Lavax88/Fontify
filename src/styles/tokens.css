@@ -22,8 +22,8 @@
   }
 }
 
-/* KernelSU / MMRL Host Monet Overrides on <m3e-theme class="ksu-monet"> */
-m3e-theme.ksu-monet {
+/* KernelSU / MMRL Host Monet Overrides on <m3e-theme class="ksu-monet"> (Auto + Tonal Spot only) */
+m3e-theme.ksu-monet[scheme="auto"][variant="tonal-spot"] {
   --md-sys-color-primary: var(--primary);
   --md-sys-color-on-primary: var(--onPrimary);
   --md-sys-color-primary-container: var(--primaryContainer);

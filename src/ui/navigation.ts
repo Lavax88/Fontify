@@ -23,23 +23,23 @@ export function setCustomizeMode(mode: 'font' | 'emoji'): void {
   store.setState({ customizeMode: mode });
 
   if (typeof document !== 'undefined') {
+    const fontTab = document.getElementById('tab-mode-font') as (HTMLElement & { selected?: boolean }) | null;
+    const emojiTab = document.getElementById('tab-mode-emoji') as (HTMLElement & { selected?: boolean }) | null;
+    if (fontTab) {
+      fontTab.selected = mode === 'font';
+      if (mode === 'font') fontTab.setAttribute('selected', '');
+      else fontTab.removeAttribute('selected');
+    }
+    if (emojiTab) {
+      emojiTab.selected = mode === 'emoji';
+      if (mode === 'emoji') emojiTab.setAttribute('selected', '');
+      else emojiTab.removeAttribute('selected');
+    }
+
     const fontPanel = document.getElementById('customize-font-panel');
     const emojiPanel = document.getElementById('customize-emoji-panel');
     if (fontPanel) fontPanel.style.display = mode === 'font' ? '' : 'none';
     if (emojiPanel) emojiPanel.style.display = mode === 'emoji' ? '' : 'none';
-
-    const modeGroup = document.getElementById('customize-mode-group');
-    modeGroup?.querySelectorAll<HTMLElement & { selected?: boolean }>('.customize-mode-btn').forEach(btn => {
-      const isSelected = btn.getAttribute('data-mode') === mode;
-      btn.classList.toggle('active', isSelected);
-      btn.selected = isSelected;
-      if (isSelected) {
-        btn.setAttribute('selected', '');
-      } else {
-        btn.removeAttribute('selected');
-      }
-      btn.setAttribute('aria-pressed', String(isSelected));
-    });
   }
 
   if (mode === 'font' && typeof document !== 'undefined') {
@@ -82,7 +82,7 @@ type SwipeGestureElementLike = HTMLElement & {
 };
 
 const EXCLUDED_SWIPE_SELECTOR =
-  'm3e-bottom-sheet, m3e-dialog, m3e-select, m3e-switch, m3e-slider, m3e-slider-thumb, m3e-search-bar, m3e-button-group, m3e-filter-chip-set, m3e-split-pane, input[type="range"], [contenteditable="true"], .emoji-category-bar, .emoji-showcase-grid, .m3-presets-scroll, .credits-carousel, #browse-search-input, .browse-filter-row, #browse-preview-sheet, .specimen-box';
+  'm3e-bottom-sheet, m3e-dialog, m3e-select, m3e-switch, m3e-tabs, m3e-slider, m3e-slider-thumb, m3e-search-bar, m3e-button-group, m3e-filter-chip-set, m3e-split-pane, input[type="range"], [contenteditable="true"], .emoji-category-bar, .emoji-showcase-grid, .m3-presets-scroll, .credits-carousel, #browse-search-input, .browse-filter-row, #browse-preview-sheet, .specimen-box';
 
 let activeSlideToTab: ((targetTab: FontifyTab, immediate?: boolean) => void) | null = null;
 
@@ -154,7 +154,7 @@ export function initNavigation(): { destroy: () => void } {
   const fabApply = document.getElementById('fab-apply') as FabMenuItemElement | null;
   const fabApplyLabel = document.getElementById('fab-apply-label');
   const fabResetLabel = document.getElementById('fab-reset-label');
-  const customizeModeGroup = document.getElementById('customize-mode-group');
+  const customizeTabs = document.getElementById('customize-tabs') as (HTMLElement & { selectedTab?: HTMLElement | null }) | null;
 
   let isSwiping = false;
   let resizeRafId: number | null = null;
@@ -352,16 +352,24 @@ export function initNavigation(): { destroy: () => void } {
     }
   };
 
-  const onCustomizeModeClick = (e: Event) => {
-    const btn = (e.target as HTMLElement | null)?.closest<HTMLElement>('.customize-mode-btn');
-    const mode = btn?.getAttribute('data-mode');
+  const onCustomizeTabsChange = () => {
+    const selectedMode = customizeTabs?.selectedTab?.getAttribute('data-mode');
+    if ((selectedMode === 'font' || selectedMode === 'emoji') && selectedMode !== store.getState().customizeMode) {
+      setCustomizeMode(selectedMode);
+    }
+  };
+
+  const onCustomizeTabClick = (e: Event) => {
+    const tabEl = (e.target as HTMLElement | null)?.closest<HTMLElement>('m3e-tab');
+    const mode = tabEl?.getAttribute('data-mode');
     if (mode === 'font' || mode === 'emoji') {
       setCustomizeMode(mode);
     }
   };
 
   navBar?.addEventListener('change', onNavChange);
-  customizeModeGroup?.addEventListener('click', onCustomizeModeClick);
+  customizeTabs?.addEventListener('change', onCustomizeTabsChange);
+  customizeTabs?.addEventListener('click', onCustomizeTabClick);
   swipeEl?.addEventListener('gesture', handleSwipeGesture);
   if (typeof window !== 'undefined') {
     window.addEventListener('resize', handleResize, { passive: true });
@@ -388,7 +396,8 @@ export function initNavigation(): { destroy: () => void } {
   return {
     destroy: () => {
       navBar?.removeEventListener('change', onNavChange);
-      customizeModeGroup?.removeEventListener('click', onCustomizeModeClick);
+      customizeTabs?.removeEventListener('change', onCustomizeTabsChange);
+      customizeTabs?.removeEventListener('click', onCustomizeTabClick);
       for (const { item, handler } of navClickHandlers) {
         item.removeEventListener('click', handler);
       }

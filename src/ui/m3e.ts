@@ -30,6 +30,7 @@ import '@m3e/web/heading';
 import '@m3e/web/badge';
 import '@m3e/web/switch';
 import '@m3e/web/select';
+import '@m3e/web/tabs';
 
 // Tree-shaken SVG icon registrations (each includes both outlined & filled variants)
 import '@m3e/icons/outlined/home';
@@ -54,3 +55,4 @@ import '@m3e/icons/outlined/open_in_new';
 import '@m3e/icons/outlined/person';
 import '@m3e/icons/outlined/code';
 import '@m3e/icons/outlined/language';
+import '@m3e/icons/outlined/palette';

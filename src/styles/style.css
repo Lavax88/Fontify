@@ -411,6 +411,14 @@ m3e-badge.browse-badge-downloaded {
   }
 }
 
+m3e-theme[scheme="dark"] .browse-specimen-img {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
+m3e-theme[scheme="light"] .browse-specimen-img {
+  filter: none;
+}
+
 .browse-card-footer {
   display: flex;
   justify-content: flex-end;
@@ -782,16 +790,11 @@ m3e-snackbar {
   filter: blur(8px);
 }
 
-.customize-mode-bar {
-  display: flex;
-  justify-content: center;
-  padding: 2px 0;
-}
-
 .customize-subpanel {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding-top: 12px;
 }
 
 .pref-select {

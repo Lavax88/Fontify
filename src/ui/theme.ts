@@ -118,6 +118,9 @@ export class ThemeManager {
 
     appTheme.setAttribute('scheme', this.scheme);
     appTheme.setAttribute('variant', this.variant);
+    if (document.documentElement?.style) {
+      document.documentElement.style.colorScheme = this.scheme === 'auto' ? 'dark light' : this.scheme;
+    }
 
     try {
       const rootStyles = getComputedStyle(document.documentElement);
