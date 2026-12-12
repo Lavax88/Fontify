@@ -143,6 +143,7 @@ populate_fallback_xml() {
             cat "$_xml_src" > "$_xml_tmp" 2>/dev/null
         else
             awk -v fb="$_fb_font" -v force="$_force_apps" '
+                /fontify-fallback/ { has_fb = 1 }
                 /<family/ {
                     in_target = 0
                     if (force == 1) {
@@ -159,7 +160,7 @@ populate_fallback_xml() {
                         sub(/>[^<]+\.(ttf|otf)<\/font>/, ">Roboto-Regular.ttf</font>")
                     }
                 }
-                /<\/familyset>/ && !done {
+                /<\/familyset>/ && !done && !has_fb {
                     print "    <!-- fontify-fallback -->"
                     print "    <family>"
                     print "        <font weight=\"400\" style=\"normal\">" fb "</font>"
