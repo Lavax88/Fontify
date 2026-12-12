@@ -5,6 +5,7 @@
 
 import { exec } from './shell';
 import { streamFontToDevice, cleanupTempFiles } from './transfer';
+import { rewriteFontNameTableToRoboto } from '../font/rename';
 import type { SystemStatus, ScriptActionResult, ApplyFontParams, ApplyEmojiParams, ExecResult } from './types';
 
 function moduleScriptCmd(scriptName: string, args = ''): string {
@@ -88,9 +89,17 @@ export async function applyFont(params: ApplyFontParams): Promise<ScriptActionRe
     applied_at: Date.now()
   });
 
+  const rawBuffer =
+    params.fontBuffer && params.fontBuffer.byteLength >= 1000
+      ? params.fontBuffer
+      : params.fontFile
+        ? await params.fontFile.arrayBuffer()
+        : params.fontBuffer;
+  const preparedBuffer = rewriteFontNameTableToRoboto(rawBuffer);
+
   const { ttfPath, configPath } = await streamFontToDevice(
-    params.fontBuffer,
-    params.fontFile,
+    preparedBuffer,
+    preparedBuffer === rawBuffer ? params.fontFile : null,
     configJson,
     params.onProgress,
     params.signal
