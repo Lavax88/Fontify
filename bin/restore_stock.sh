@@ -22,6 +22,7 @@ if [ -f "$DATA_DIR/custom_emoji.ttf" ] && [ -s "$DATA_DIR/custom_emoji.ttf" ]; t
     find "$MODDIR/product/fonts" -maxdepth 1 -type f ! -name "NotoColorEmoji*" -exec rm -f {} + 2>/dev/null
     find "$MODDIR/system/product/fonts" -maxdepth 1 -type f ! -name "NotoColorEmoji*" -exec rm -f {} + 2>/dev/null
     rm -rf "$MODDIR/system/etc" 2>/dev/null
+    rm -rf "$MODDIR/system/system_ext" 2>/dev/null
     rm -rf "$MODDIR/system/product/etc" 2>/dev/null
     rm -rf "$MODDIR/product/etc" 2>/dev/null
     if [ -f "$MODDIR/bin/nomount_sync.sh" ]; then
@@ -38,6 +39,7 @@ fi
 
 # 3. Clean font caches and updatable font overrides from storage.
 # NoMount VFS rules are safely synchronized on next boot by post-fs-data.sh.
+unsync_gms_font_cache "$MODDIR"
 clear_android_font_caches
 
 echo '{"success": true, "message": "Custom font removed and stock font restored. Please reboot to apply."}'

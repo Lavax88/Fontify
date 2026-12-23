@@ -11,6 +11,7 @@ import { setupOverviewTab } from './ui/overview';
 import { setupBrowseTab } from './ui/browse';
 import { setupCustomizeTab } from './ui/customize';
 import { setupEmojiTab } from './ui/emoji';
+import { setupPreferencesTab } from './ui/preferences';
 import { initNavigation } from './ui/navigation';
 
 async function reconcileDiskStatus(): Promise<void> {
@@ -27,6 +28,7 @@ function init(): void {
   setupBrowseTab();
   setupCustomizeTab();
   setupEmojiTab();
+  setupPreferencesTab();
   initNavigation();
 
   reconcileDiskStatus();

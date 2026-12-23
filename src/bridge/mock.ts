@@ -42,6 +42,11 @@ export async function mockExec(command: string): Promise<ExecResult> {
       activeEmojiName = localStorage.getItem('fontify_active_emoji') || activeEmojiName;
     } catch (_) {}
 
+    let forceAppsEnabled = false;
+    try {
+      forceAppsEnabled = localStorage.getItem('fontify_force_apps') === 'true';
+    } catch (_) {}
+
     return {
       errno: 0,
       stdout: JSON.stringify({
@@ -49,6 +54,7 @@ export async function mockExec(command: string): Promise<ExecResult> {
         active_font_name: activeFontName,
         emoji_active: isEmojiActive,
         active_emoji_name: activeEmojiName,
+        force_apps_enabled: forceAppsEnabled,
         backup_exists: true,
         config: {},
         backup_info: { backed_up: true },
@@ -108,6 +114,33 @@ export async function mockExec(command: string): Promise<ExecResult> {
       stdout: JSON.stringify({
         success: true,
         message: 'Custom font removed and stock font restored. Please reboot to apply.'
+      }),
+      stderr: ''
+    };
+  }
+
+  // Handle force_apps.sh
+  if (command.includes('force_apps.sh')) {
+    const isSet = command.includes(' set ');
+    const enabled = isSet ? command.includes(' set 1') : localStorage.getItem('fontify_force_apps') === 'true';
+    if (isSet) {
+      try {
+        localStorage.setItem('fontify_force_apps', String(enabled));
+      } catch (_) {}
+    }
+    const isActive = (() => {
+      try {
+        return localStorage.getItem('fontify_is_active') === 'true';
+      } catch (_) {
+        return false;
+      }
+    })();
+    return {
+      errno: 0,
+      stdout: JSON.stringify({
+        success: true,
+        enabled,
+        reboot_required: isSet && isActive
       }),
       stderr: ''
     };

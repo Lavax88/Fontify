@@ -27,6 +27,7 @@ export interface SystemStatus {
   active_font_name: string;
   emoji_active?: boolean;
   active_emoji_name?: string;
+  force_apps_enabled?: boolean;
   backup_exists: boolean;
   config: Record<string, unknown>;
   emoji_config?: Record<string, unknown>;
@@ -37,6 +38,13 @@ export interface SystemStatus {
 export interface ScriptActionResult {
   success: boolean;
   message?: string;
+  error?: string;
+}
+
+export interface ForceAppsResult {
+  success: boolean;
+  enabled: boolean;
+  reboot_required?: boolean;
   error?: string;
 }
 

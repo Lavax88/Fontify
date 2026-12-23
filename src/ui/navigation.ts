@@ -10,14 +10,43 @@ import { FontEngine } from '../font/engine';
 import { applySelectedFont } from './customize';
 import { applySelectedEmoji } from './emoji';
 
-export type FontifyTab = 'overview' | 'browse' | 'customize' | 'emoji';
+export type FontifyTab = 'overview' | 'browse' | 'customize' | 'preferences';
 
 export const TAB_ORDER: FontifyTab[] = [
   'overview',
   'browse',
   'customize',
-  'emoji'
+  'preferences'
 ];
+
+export function setCustomizeMode(mode: 'font' | 'emoji'): void {
+  store.setState({ customizeMode: mode });
+
+  if (typeof document !== 'undefined') {
+    const fontTab = document.getElementById('tab-mode-font') as (HTMLElement & { selected?: boolean }) | null;
+    const emojiTab = document.getElementById('tab-mode-emoji') as (HTMLElement & { selected?: boolean }) | null;
+    if (fontTab) {
+      fontTab.selected = mode === 'font';
+      if (mode === 'font') fontTab.setAttribute('selected', '');
+      else fontTab.removeAttribute('selected');
+    }
+    if (emojiTab) {
+      emojiTab.selected = mode === 'emoji';
+      if (mode === 'emoji') emojiTab.setAttribute('selected', '');
+      else emojiTab.removeAttribute('selected');
+    }
+
+    const fontPanel = document.getElementById('customize-font-panel');
+    const emojiPanel = document.getElementById('customize-emoji-panel');
+    if (fontPanel) fontPanel.style.display = mode === 'font' ? '' : 'none';
+    if (emojiPanel) emojiPanel.style.display = mode === 'emoji' ? '' : 'none';
+  }
+
+  if (mode === 'font' && typeof document !== 'undefined') {
+    const previewElements = Array.from(document.querySelectorAll<HTMLElement>('.preview-text'));
+    FontEngine.scheduleVariationUpdate(previewElements, store.getState().axisValues);
+  }
+}
 
 export function getTabOffset(targetTab: FontifyTab, containerWidth: number): number {
   const targetIndex = TAB_ORDER.indexOf(targetTab);
@@ -53,7 +82,7 @@ type SwipeGestureElementLike = HTMLElement & {
 };
 
 const EXCLUDED_SWIPE_SELECTOR =
-  'm3e-bottom-sheet, m3e-dialog, m3e-slider, m3e-slider-thumb, m3e-search-bar, m3e-button-group, m3e-filter-chip-set, m3e-split-pane, input[type="range"], [contenteditable="true"], .emoji-category-bar, .emoji-showcase-grid, .m3-presets-scroll, #browse-search-input, .browse-filter-row, #browse-preview-sheet, .specimen-box';
+  'm3e-bottom-sheet, m3e-dialog, m3e-select, m3e-switch, m3e-tabs, m3e-slider, m3e-slider-thumb, m3e-search-bar, m3e-button-group, m3e-filter-chip-set, m3e-split-pane, input[type="range"], [contenteditable="true"], .emoji-category-bar, .emoji-showcase-grid, .m3-presets-scroll, .credits-carousel, #browse-search-input, .browse-filter-row, #browse-preview-sheet, .specimen-box';
 
 let activeSlideToTab: ((targetTab: FontifyTab, immediate?: boolean) => void) | null = null;
 
@@ -125,6 +154,7 @@ export function initNavigation(): { destroy: () => void } {
   const fabApply = document.getElementById('fab-apply') as FabMenuItemElement | null;
   const fabApplyLabel = document.getElementById('fab-apply-label');
   const fabResetLabel = document.getElementById('fab-reset-label');
+  const customizeTabs = document.getElementById('customize-tabs') as (HTMLElement & { selectedTab?: HTMLElement | null }) | null;
 
   let isSwiping = false;
   let resizeRafId: number | null = null;
@@ -273,7 +303,7 @@ export function initNavigation(): { destroy: () => void } {
     const state = store.getState();
     const tab = state.currentTab;
 
-    if (tab === 'overview' || tab === 'browse') {
+    if (tab === 'overview' || tab === 'browse' || tab === 'preferences') {
       cluster.classList.add('hidden');
       fabMenu?.hide?.(false);
       return;
@@ -282,45 +312,64 @@ export function initNavigation(): { destroy: () => void } {
     cluster.classList.remove('hidden');
 
     if (tab === 'customize') {
-      if (fabApplyLabel) fabApplyLabel.textContent = 'Apply Font';
-      if (fabResetLabel) fabResetLabel.textContent = 'Revert Font to Stock';
-      fabApply.setAttribute('aria-label', 'Apply Custom Font');
-      setFabItemDisabled(fabApply, !state.fontBuffer || !state.fontData || state.isApplying);
-      fabReset.setAttribute('title', 'Revert Font to Stock');
-      setFabItemDisabled(fabReset, !state.status.active || state.isRestoring);
-    } else if (tab === 'emoji') {
-      if (fabApplyLabel) fabApplyLabel.textContent = 'Apply Emoji';
-      if (fabResetLabel) fabResetLabel.textContent = 'Revert Emoji to Stock';
-      fabApply.setAttribute('aria-label', 'Apply Emoji Font');
-      setFabItemDisabled(fabApply, !state.emojiBuffer || state.isApplyingEmoji);
-      fabReset.setAttribute('title', 'Revert Emoji to Stock');
-      setFabItemDisabled(fabReset, !state.status.emoji_active || state.isRestoringEmoji);
+      if (state.customizeMode === 'emoji') {
+        if (fabApplyLabel) fabApplyLabel.textContent = 'Apply Emoji';
+        if (fabResetLabel) fabResetLabel.textContent = 'Revert Emoji to Stock';
+        fabApply.setAttribute('aria-label', 'Apply Emoji Font');
+        setFabItemDisabled(fabApply, !state.emojiBuffer || state.isApplyingEmoji);
+        fabReset.setAttribute('title', 'Revert Emoji to Stock');
+        setFabItemDisabled(fabReset, !state.status.emoji_active || state.isRestoringEmoji);
+      } else {
+        if (fabApplyLabel) fabApplyLabel.textContent = 'Apply Font';
+        if (fabResetLabel) fabResetLabel.textContent = 'Revert Font to Stock';
+        fabApply.setAttribute('aria-label', 'Apply Custom Font');
+        setFabItemDisabled(fabApply, !state.fontBuffer || !state.fontData || state.isApplying);
+        fabReset.setAttribute('title', 'Revert Font to Stock');
+        setFabItemDisabled(fabReset, !state.status.active || state.isRestoring);
+      }
     }
   }
 
   const onApplyClick = async () => {
     if (!fabApply || fabApply.disabled) return;
     fabMenu?.hide?.(false);
-    const tab = store.getState().currentTab;
+    const { currentTab: tab, customizeMode } = store.getState();
     if (tab === 'customize') {
-      await applySelectedFont();
-    } else if (tab === 'emoji') {
-      await applySelectedEmoji();
+      if (customizeMode === 'emoji') {
+        await applySelectedEmoji();
+      } else {
+        await applySelectedFont();
+      }
     }
   };
 
   const onResetClick = async () => {
     if (!fabReset || fabReset.disabled) return;
     fabMenu?.hide?.(false);
-    const tab = store.getState().currentTab;
+    const { currentTab: tab, customizeMode } = store.getState();
     if (tab === 'customize') {
-      await fontService.restoreWithPrompt('font');
-    } else if (tab === 'emoji') {
-      await fontService.restoreWithPrompt('emoji');
+      await fontService.restoreWithPrompt(customizeMode === 'emoji' ? 'emoji' : 'font');
+    }
+  };
+
+  const onCustomizeTabsChange = () => {
+    const selectedMode = customizeTabs?.selectedTab?.getAttribute('data-mode');
+    if ((selectedMode === 'font' || selectedMode === 'emoji') && selectedMode !== store.getState().customizeMode) {
+      setCustomizeMode(selectedMode);
+    }
+  };
+
+  const onCustomizeTabClick = (e: Event) => {
+    const tabEl = (e.target as HTMLElement | null)?.closest<HTMLElement>('m3e-tab');
+    const mode = tabEl?.getAttribute('data-mode');
+    if (mode === 'font' || mode === 'emoji') {
+      setCustomizeMode(mode);
     }
   };
 
   navBar?.addEventListener('change', onNavChange);
+  customizeTabs?.addEventListener('change', onCustomizeTabsChange);
+  customizeTabs?.addEventListener('click', onCustomizeTabClick);
   swipeEl?.addEventListener('gesture', handleSwipeGesture);
   if (typeof window !== 'undefined') {
     window.addEventListener('resize', handleResize, { passive: true });
@@ -329,11 +378,12 @@ export function initNavigation(): { destroy: () => void } {
   fabReset?.addEventListener('click', onResetClick);
 
   const unsubChrome = store.subscribe(
-    s => `${s.currentTab}|${Boolean(s.fontBuffer)}|${Boolean(s.fontData)}|${Boolean(s.emojiBuffer)}|${s.status.active}|${Boolean(s.status.emoji_active)}|${s.isApplying}|${s.isApplyingEmoji}|${s.isRestoring}|${s.isRestoringEmoji}`,
+    s => `${s.currentTab}|${s.customizeMode}|${Boolean(s.fontBuffer)}|${Boolean(s.fontData)}|${Boolean(s.emojiBuffer)}|${s.status.active}|${Boolean(s.status.emoji_active)}|${s.isApplying}|${s.isApplyingEmoji}|${s.isRestoring}|${s.isRestoringEmoji}`,
     () => updateFabCluster()
   );
 
-  // Align ViewPager, AppBar, and FAB cluster to initial tab
+  // Align ViewPager, AppBar, Customize mode, and FAB cluster to initial state
+  setCustomizeMode(store.getState().customizeMode);
   const initialTab = store.getState().currentTab;
   moveToTab(initialTab, true);
   const initialView = document.getElementById(`view-${initialTab}`);
@@ -346,6 +396,8 @@ export function initNavigation(): { destroy: () => void } {
   return {
     destroy: () => {
       navBar?.removeEventListener('change', onNavChange);
+      customizeTabs?.removeEventListener('change', onCustomizeTabsChange);
+      customizeTabs?.removeEventListener('click', onCustomizeTabClick);
       for (const { item, handler } of navClickHandlers) {
         item.removeEventListener('click', handler);
       }

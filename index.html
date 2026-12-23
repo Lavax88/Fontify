@@ -20,9 +20,6 @@
         <!-- Top App Bar -->
         <m3e-app-bar id="app-bar" size="small" scroll-behavior="elevate">
             <span slot="title" class="app-bar-title">Fontify</span>
-            <m3e-icon-button id="btn-credits" slot="trailing" aria-label="Credits and Acknowledgments">
-                <m3e-icon name="info"></m3e-icon>
-            </m3e-icon-button>
         </m3e-app-bar>
 
         <!-- Main Views Container (ViewPager) -->
@@ -147,8 +144,19 @@
                         <div class="browse-grid" id="browse-grid" role="list" aria-label="Font and emoji catalog"></div>
                     </section>
 
-                    <!-- ================= TAB 3: CUSTOMIZE ================= -->
+                    <!-- ================= TAB 3: CUSTOMIZE (FONT + EMOJI) ================= -->
                     <section class="tab-view" id="view-customize" role="tabpanel" aria-labelledby="tab-customize" aria-hidden="true">
+                        <m3e-tabs id="customize-tabs" stretch aria-label="Customize mode">
+                            <m3e-tab id="tab-mode-font" data-mode="font" for="customize-font-panel" selected>
+                                <m3e-icon slot="icon" name="font_download"></m3e-icon>
+                                Font
+                            </m3e-tab>
+                            <m3e-tab id="tab-mode-emoji" data-mode="emoji" for="customize-emoji-panel">
+                                <m3e-icon slot="icon" name="mood"></m3e-icon>
+                                Emoji
+                            </m3e-tab>
+
+                            <m3e-tab-panel id="customize-font-panel" class="customize-subpanel">
                         <input type="file" id="file-input" accept=".ttf,.otf,.ttc,.woff,.woff2" style="display: none;" aria-label="Select font file">
 
                         <!-- 1. Hero Font Picker Card -->
@@ -214,10 +222,9 @@
                                 </div>
                             </div>
                         </m3e-card>
-                    </section>
+                            </m3e-tab-panel>
 
-                    <!-- ================= TAB 4: EMOJI ================= -->
-                    <section class="tab-view" id="view-emoji" role="tabpanel" aria-labelledby="tab-emoji" aria-hidden="true">
+                            <m3e-tab-panel id="customize-emoji-panel" class="customize-subpanel">
                         <input type="file" id="emoji-file-input" accept=".ttf,.otf" style="display: none;" aria-label="Select emoji font file">
 
                         <!-- 1. Hero Emoji Picker Card -->
@@ -276,6 +283,188 @@
                                 </div>
                             </div>
                         </m3e-card>
+                            </m3e-tab-panel>
+                        </m3e-tabs>
+                    </section>
+
+                    <!-- ================= TAB 4: PREFERENCES ================= -->
+                    <section class="tab-view" id="view-preferences" role="tabpanel" aria-labelledby="tab-preferences" aria-hidden="true">
+                        <!-- 1. Experimental -->
+                        <div class="overview-section-group" role="group" aria-label="Experimental features">
+                            <div class="overview-section-label">Experimental</div>
+                            <m3e-list variant="segmented" class="info-list segmented-card-list">
+                                <m3e-list-item>
+                                    Force Custom Font in Apps
+                                    <span slot="supporting-text">Overrides named system/Google Sans XML families, /system_ext/fonts, and GMS font caches (e.g. Play Store). May cause crashes in apps with strict font checks.</span>
+                                    <m3e-switch slot="trailing" id="toggle-force-apps" aria-label="Force Custom Font in Apps"></m3e-switch>
+                                </m3e-list-item>
+                            </m3e-list>
+                        </div>
+
+                        <!-- 2. Appearance -->
+                        <div class="overview-section-group" role="group" aria-label="Appearance settings">
+                            <div class="overview-section-label">Appearance</div>
+                            <m3e-list variant="segmented" class="info-list segmented-card-list">
+                                <m3e-list-item>
+                                    Theme Mode
+                                    <m3e-button-group slot="trailing" variant="connected" size="small" id="pref-theme-scheme-group" aria-label="Theme Mode">
+                                        <m3e-button class="theme-scheme-btn active" variant="tonal" size="small" toggle selected data-scheme="auto">Auto</m3e-button>
+                                        <m3e-button class="theme-scheme-btn" variant="tonal" size="small" toggle data-scheme="light">Light</m3e-button>
+                                        <m3e-button class="theme-scheme-btn" variant="tonal" size="small" toggle data-scheme="dark">Dark</m3e-button>
+                                    </m3e-button-group>
+                                </m3e-list-item>
+                                <m3e-list-item>
+                                    Palette Variant
+                                    <m3e-select slot="trailing" id="pref-theme-variant" class="pref-select" aria-label="Palette Variant" value="tonal-spot">
+                                        <m3e-option value="tonal-spot">Tonal Spot</m3e-option>
+                                        <m3e-option value="expressive">Expressive</m3e-option>
+                                        <m3e-option value="vibrant">Vibrant</m3e-option>
+                                        <m3e-option value="neutral">Neutral</m3e-option>
+                                        <m3e-option value="monochrome">Monochrome</m3e-option>
+                                        <m3e-option value="fidelity">Fidelity</m3e-option>
+                                        <m3e-option value="content">Content</m3e-option>
+                                        <m3e-option value="rainbow">Rainbow</m3e-option>
+                                        <m3e-option value="fruit-salad">Fruit Salad</m3e-option>
+                                    </m3e-select>
+                                </m3e-list-item>
+                            </m3e-list>
+                        </div>
+
+                        <!-- 3. Credits Carousel -->
+                        <div class="overview-section-group" role="group" aria-label="Credits and acknowledgments">
+                            <div class="overview-section-label">Credits</div>
+                            <div class="credits-carousel" id="credits-carousel" role="list" aria-label="Credits carousel">
+                                <m3e-card class="credit-card" variant="filled" role="listitem">
+                                    <div slot="content" class="credit-card-inner">
+                                        <div class="credit-avatar-wrap">
+                                            <img class="credit-avatar" src="https://github.com/Lavax88.png?size=96" alt="Lava" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="credit-avatar-fallback" style="display: none;"><m3e-icon name="person"></m3e-icon></div>
+                                        </div>
+                                        <div class="credit-name">Lava</div>
+                                        <div class="credit-role">Fontify Author</div>
+                                        <div class="credit-actions">
+                                            <a class="credit-icon-link" href="https://github.com/Lavax88" target="_blank" rel="noopener noreferrer" aria-label="Lava GitHub Profile">
+                                                <m3e-icon-button aria-label="GitHub Profile"><m3e-icon name="person"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                            <a class="credit-icon-link" href="https://github.com/Lavax88/Fontify" target="_blank" rel="noopener noreferrer" aria-label="Fontify GitHub Repository">
+                                                <m3e-icon-button aria-label="Fontify Repository"><m3e-icon name="code"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </m3e-card>
+
+                                <m3e-card class="credit-card" variant="filled" role="listitem">
+                                    <div slot="content" class="credit-card-inner">
+                                        <div class="credit-avatar-wrap">
+                                            <img class="credit-avatar" src="https://github.com/matraic.png?size=96" alt="matraic" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="credit-avatar-fallback" style="display: none;"><m3e-icon name="person"></m3e-icon></div>
+                                        </div>
+                                        <div class="credit-name">matraic</div>
+                                        <div class="credit-role">M3E Web Components</div>
+                                        <div class="credit-actions">
+                                            <a class="credit-icon-link" href="https://github.com/matraic" target="_blank" rel="noopener noreferrer" aria-label="matraic GitHub Profile">
+                                                <m3e-icon-button aria-label="GitHub Profile"><m3e-icon name="person"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                            <a class="credit-icon-link" href="https://github.com/matraic/m3e" target="_blank" rel="noopener noreferrer" aria-label="M3E GitHub Repository">
+                                                <m3e-icon-button aria-label="M3E Repository"><m3e-icon name="code"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                            <a class="credit-icon-link" href="https://matraic.github.io/m3e" target="_blank" rel="noopener noreferrer" aria-label="M3E Documentation">
+                                                <m3e-icon-button aria-label="M3E Docs"><m3e-icon name="language"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </m3e-card>
+
+                                <m3e-card class="credit-card" variant="filled" role="listitem">
+                                    <div slot="content" class="credit-card-inner">
+                                        <div class="credit-avatar-wrap">
+                                            <img class="credit-avatar" src="https://github.com/zFont.png?size=96" alt="zFont" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="credit-avatar-fallback" style="display: none;"><m3e-icon name="person"></m3e-icon></div>
+                                        </div>
+                                        <div class="credit-name">zFont</div>
+                                        <div class="credit-role">Font &amp; Emoji Packs</div>
+                                        <div class="credit-actions">
+                                            <a class="credit-icon-link" href="https://github.com/zFont" target="_blank" rel="noopener noreferrer" aria-label="zFont GitHub">
+                                                <m3e-icon-button aria-label="zFont GitHub"><m3e-icon name="code"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                            <a class="credit-icon-link" href="https://zfont.app" target="_blank" rel="noopener noreferrer" aria-label="zFont Website">
+                                                <m3e-icon-button aria-label="zFont Website"><m3e-icon name="language"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </m3e-card>
+
+                                <m3e-card class="credit-card" variant="filled" role="listitem">
+                                    <div slot="content" class="credit-card-inner">
+                                        <div class="credit-avatar-wrap">
+                                            <img class="credit-avatar" src="https://github.com/MFFM-Emoji.png?size=96" alt="MFFM Emoji" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="credit-avatar-fallback" style="display: none;"><m3e-icon name="person"></m3e-icon></div>
+                                        </div>
+                                        <div class="credit-name">MFFM Emoji</div>
+                                        <div class="credit-role">Vendor Emoji Ports</div>
+                                        <div class="credit-actions">
+                                            <a class="credit-icon-link" href="https://github.com/MFFM-Emoji" target="_blank" rel="noopener noreferrer" aria-label="MFFM Emoji GitHub">
+                                                <m3e-icon-button aria-label="MFFM Emoji GitHub"><m3e-icon name="code"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </m3e-card>
+
+                                <m3e-card class="credit-card" variant="filled" role="listitem">
+                                    <div slot="content" class="credit-card-inner">
+                                        <div class="credit-avatar-wrap">
+                                            <img class="credit-avatar" src="https://github.com/EmojiReplacer.png?size=96" alt="RickyBush_" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="credit-avatar-fallback" style="display: none;"><m3e-icon name="person"></m3e-icon></div>
+                                        </div>
+                                        <div class="credit-name">RickyBush_</div>
+                                        <div class="credit-role">Emoji Replacer</div>
+                                        <div class="credit-actions">
+                                            <a class="credit-icon-link" href="https://github.com/EmojiReplacer" target="_blank" rel="noopener noreferrer" aria-label="EmojiReplacer GitHub">
+                                                <m3e-icon-button aria-label="EmojiReplacer GitHub"><m3e-icon name="code"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </m3e-card>
+
+                                <m3e-card class="credit-card" variant="filled" role="listitem">
+                                    <div slot="content" class="credit-card-inner">
+                                        <div class="credit-avatar-wrap">
+                                            <img class="credit-avatar" src="https://github.com/fontsource.png?size=96" alt="Fontsource" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="credit-avatar-fallback" style="display: none;"><m3e-icon name="person"></m3e-icon></div>
+                                        </div>
+                                        <div class="credit-name">Fontsource</div>
+                                        <div class="credit-role">Open-Source Fonts</div>
+                                        <div class="credit-actions">
+                                            <a class="credit-icon-link" href="https://github.com/fontsource/fontsource" target="_blank" rel="noopener noreferrer" aria-label="Fontsource GitHub">
+                                                <m3e-icon-button aria-label="Fontsource GitHub"><m3e-icon name="code"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                            <a class="credit-icon-link" href="https://fontsource.org" target="_blank" rel="noopener noreferrer" aria-label="Fontsource Website">
+                                                <m3e-icon-button aria-label="Fontsource Website"><m3e-icon name="language"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </m3e-card>
+
+                                <m3e-card class="credit-card" variant="filled" role="listitem">
+                                    <div slot="content" class="credit-card-inner">
+                                        <div class="credit-avatar-wrap">
+                                            <img class="credit-avatar" src="https://github.com/google.png?size=96" alt="Google Fonts" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                            <div class="credit-avatar-fallback" style="display: none;"><m3e-icon name="person"></m3e-icon></div>
+                                        </div>
+                                        <div class="credit-name">Google Fonts</div>
+                                        <div class="credit-role">Typeface Catalog</div>
+                                        <div class="credit-actions">
+                                            <a class="credit-icon-link" href="https://github.com/google/fonts" target="_blank" rel="noopener noreferrer" aria-label="Google Fonts GitHub">
+                                                <m3e-icon-button aria-label="Google Fonts GitHub"><m3e-icon name="code"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                            <a class="credit-icon-link" href="https://fonts.google.com" target="_blank" rel="noopener noreferrer" aria-label="Google Fonts Website">
+                                                <m3e-icon-button aria-label="Google Fonts Website"><m3e-icon name="language"></m3e-icon></m3e-icon-button>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </m3e-card>
+                            </div>
+                        </div>
                     </section>
                 </div>
             </div>
@@ -312,12 +501,12 @@
                 Browse
             </m3e-nav-item>
             <m3e-nav-item id="tab-customize" data-tab="customize">
-                <m3e-icon slot="icon" name="font_download"></m3e-icon>
-                Font
+                <m3e-icon slot="icon" name="palette"></m3e-icon>
+                Customize
             </m3e-nav-item>
-            <m3e-nav-item id="tab-emoji" data-tab="emoji">
-                <m3e-icon slot="icon" name="mood"></m3e-icon>
-                Emoji
+            <m3e-nav-item id="tab-preferences" data-tab="preferences">
+                <m3e-icon slot="icon" name="settings"></m3e-icon>
+                Preferences
             </m3e-nav-item>
         </m3e-nav-bar>
 
@@ -347,62 +536,6 @@
             <div slot="actions" id="dialog-actions">
                 <m3e-button id="modal-cancel-btn" variant="tonal" type="button">Cancel</m3e-button>
                 <m3e-button id="modal-confirm-btn" variant="filled" type="button">Confirm</m3e-button>
-            </div>
-        </m3e-dialog>
-
-        <!-- M3E Credits Dialog -->
-        <m3e-dialog id="credits-dialog" dismissible aria-labelledby="credits-title">
-            <div slot="header" class="dialog-header-row">
-                <m3e-icon name="info" filled></m3e-icon>
-                <span id="credits-title">Credits &amp; Acknowledgments</span>
-            </div>
-
-            <m3e-list id="credits-body">
-                <m3e-list-item>
-                    M3E (@m3e/web) by matraic
-                    <span slot="supporting-text">
-                        Material 3 Expressive Web Components &amp; icons powering the WebUI.
-                        <a class="credits-link" href="https://github.com/matraic/m3e" target="_blank" rel="noopener noreferrer">M3E GitHub</a> ·
-                        <a class="credits-link" href="https://matraic.github.io/m3e" target="_blank" rel="noopener noreferrer">Docs</a>
-                    </span>
-                </m3e-list-item>
-                <m3e-divider></m3e-divider>
-                <m3e-list-item>
-                    zFont &amp; Khun Htetz Naing
-                    <span slot="supporting-text">
-                        Pioneering Android font and emoji packages, hosting, and curation.
-                        <a class="credits-link" href="https://github.com/zFont" target="_blank" rel="noopener noreferrer">zFont GitHub</a> ·
-                        <a class="credits-link" href="https://zfont.app" target="_blank" rel="noopener noreferrer">zFont App</a>
-                    </span>
-                </m3e-list-item>
-                <m3e-divider></m3e-divider>
-                <m3e-list-item>
-                    MFFM Emoji (@mffmemojis)
-                    <span slot="supporting-text">Creator and porter of iOS, Samsung, and vendor emoji packages for Android.</span>
-                </m3e-list-item>
-                <m3e-divider></m3e-divider>
-                <m3e-list-item>
-                    RickyBush_ (@EmojiReplacer)
-                    <span slot="supporting-text">Creator of Emoji Replacer root modules and modern Unicode emoji packages.</span>
-                </m3e-list-item>
-                <m3e-divider></m3e-divider>
-                <m3e-list-item>
-                    Fontsource &amp; Google Fonts
-                    <span slot="supporting-text">
-                        Open-source typeface libraries (<a class="credits-link" href="https://fontsource.org" target="_blank" rel="noopener noreferrer">fontsource.org</a>, <a class="credits-link" href="https://fonts.google.com" target="_blank" rel="noopener noreferrer">fonts.google.com</a>).
-                    </span>
-                </m3e-list-item>
-                <m3e-divider></m3e-divider>
-                <m3e-list-item>
-                    Vendor Typeface &amp; Emoji Designers
-                    <span slot="supporting-text">Apple, Microsoft, Samsung, Twemoji, Google, and independent type studios.</span>
-                </m3e-list-item>
-            </m3e-list>
-
-            <div slot="actions" end>
-                <m3e-button variant="filled" id="credits-close-btn" type="button">
-                    <m3e-dialog-action return-value="close">Close</m3e-dialog-action>
-                </m3e-button>
             </div>
         </m3e-dialog>
 

@@ -19,6 +19,7 @@ export class Store {
   constructor(initialState?: Partial<AppState>) {
     this.state = {
       currentTab: 'overview',
+      customizeMode: 'font',
       status: getInitialSystemStatus(),
       statusLoading: false,
       statusError: null,

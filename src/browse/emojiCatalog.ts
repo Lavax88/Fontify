@@ -73,8 +73,8 @@ export const EMOJI_CATALOG: EmojiCatalogItem[] = [
     "id": "noto",
     "name": "Google Noto Color (Stock)",
     "author": "Google",
-    "sizeMb": "2.9 MB",
-    "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/fonts/NotoColorEmoji.ttf"
+    "sizeMb": "9.7 MB",
+    "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/v2.048/fonts/NotoColorEmoji.ttf"
   },
   {
     "id": "zf-0-unofficial-ios18",
@@ -108,8 +108,8 @@ export const EMOJI_CATALOG: EmojiCatalogItem[] = [
     "id": "zf-6-noto-color-emoji-unicode-16",
     "name": "Noto Color Emoji [Unicode 16]",
     "author": "MFFM Emoji",
-    "sizeMb": "2.9 MB",
-    "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/fonts/NotoColorEmoji.ttf"
+    "sizeMb": "9.7 MB",
+    "url": "https://raw.githubusercontent.com/googlefonts/noto-emoji/v2.048/fonts/NotoColorEmoji.ttf"
   },
   {
     "id": "zf-7-emoji-swiftuiflat15-1",

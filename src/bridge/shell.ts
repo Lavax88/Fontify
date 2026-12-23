@@ -71,6 +71,24 @@ export function isRootManagerPresent(): boolean {
 }
 
 /**
+ * Opens an external http/https URL in the device's default browser instead of the WebUI WebView.
+ */
+export async function openExternalUrl(url: string): Promise<void> {
+  if (!/^https?:\/\//i.test(url)) return;
+
+  if (isRootManagerPresent()) {
+    try {
+      await exec(`am start -a android.intent.action.VIEW -d ${quoteArg(url)}`, { timeoutMs: 5000 });
+      return;
+    } catch (_) {}
+  }
+
+  if (typeof window !== 'undefined' && typeof window.open === 'function') {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+}
+
+/**
  * Executes a shell command with automatic timeout and error guards.
  */
 export async function exec(command: string, opts: ExecOptions = {}): Promise<ExecResult> {

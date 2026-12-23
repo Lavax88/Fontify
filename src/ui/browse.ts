@@ -37,7 +37,7 @@ import type {
   BrowseItem,
   FontVariant
 } from '../browse/types';
-import { navigateToTab } from './navigation';
+import { navigateToTab, setCustomizeMode } from './navigation';
 
 const controller = new BrowseController();
 const state = controller.state;
@@ -59,10 +59,6 @@ type ProgressIndicatorLike = HTMLElement & { value?: number };
 type BottomSheetLike = HTMLElement & {
   open?: boolean;
   show?: (detent?: number) => void;
-  hide?: () => void;
-};
-type DialogLike = HTMLElement & {
-  show?: () => void;
   hide?: () => void;
 };
 
@@ -422,12 +418,11 @@ export function openPreviewSheet(item: BrowseItem): void {
               <img id="preview-emoji-img" class="browse-emoji-specimen-img" src="${escapeHtml(item.thumbnailUrl)}" alt="${escapeHtml(item.name)}" style="display: none;" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src=this.src.replace('cdn.jsdelivr.net/gh/zFont/Host@main','raw.githubusercontent.com/zFont/Host/main');}" />
               <span style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); margin-top: 8px;">Authentic ${escapeHtml(item.name)} glyph rendering</span>
              </div>`
-          : ''
+          : `<div
+              id="preview-specimen-box"
+              class="browse-preview-specimen ${isEmoji ? 'browse-specimen-emoji' : 'browse-specimen-text'}"
+            >${escapeHtml(defaultSpecimen)}</div>`
       }
-      <div
-        id="preview-specimen-box"
-        class="browse-preview-specimen ${isEmoji ? 'browse-specimen-emoji' : 'browse-specimen-text'}"
-      >${escapeHtml(defaultSpecimen)}</div>
     </div>
 
     <!-- In-Modal Download Progress Bar (Wavy Expressive) -->
@@ -870,6 +865,7 @@ export async function handleOpenInCustomize(item: BrowseItem, variant?: FontVari
     closePreviewSheet();
 
     // Switch to customize tab
+    setCustomizeMode('font');
     navigateToTab('customize');
 
     const variantLabel = isVarSelected ? 'Variable' : `${targetWeight}`;
@@ -887,17 +883,6 @@ export async function handleOpenInCustomize(item: BrowseItem, variant?: FontVari
   } finally {
     state.isDownloading = false;
   }
-}
-
-function setupCreditsDialog(): void {
-  const btnCredits = document.getElementById('btn-credits');
-  const creditsDialog = document.getElementById('credits-dialog') as DialogLike | null;
-
-  if (!btnCredits || !creditsDialog) return;
-
-  btnCredits.addEventListener('click', () => {
-    creditsDialog.show?.();
-  });
 }
 
 export function setupBrowseTab(): void {
@@ -1030,10 +1015,7 @@ export function setupBrowseTab(): void {
     });
   }
 
-  // 7. Credits dialog wiring
-  setupCreditsDialog();
-
-  // 8. Initial catalog render
+  // 7. Initial catalog render
   refreshCatalogGrid(true);
 
   // 9. Background online catalog synchronization (silent)
