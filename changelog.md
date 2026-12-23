@@ -1,5 +1,23 @@
 # Fontify Changelog
 
+## v4.3.0 (versionCode 2006)
+
+### Added
+* **Unified Customize Tab**: Combined Font and Emoji customization into a single `Customize` tab using `<m3e-tabs stretch>` with equal-width `Font` and `Emoji` sub-tabs.
+* **Preferences Tab & Credits Carousel**: Added a dedicated Preferences tab with Theme Mode (`Auto` / `Light` / `Dark`), Monet Palette Variant selector, palette icon, and a scrollable Credits carousel.
+* **Experimental Force Custom Font in Apps**: Added an opt-in toggle (`bin/force_apps.sh`, `bin/nomount_sync.sh`, `service.sh`) to override named system/Google Sans XML families, `/system_ext/fonts`, and bind-mount GMS downloadable font caches while preserving emoji fonts.
+
+### Fixed
+* **Google Noto Color Emoji HTTP 404**: Updated `noto` and `zf-6-noto-color-emoji-unicode-16` catalog entries from the removed `main` branch path to the pinned `v2.048` release tag (`9.7 MB`, HTTP 200 OK).
+* **Emoji Preset Highlight Clipping**: Added grid padding to `.curated-emoji-grid` so the 2px selection ring on the first/last column is no longer clipped by `<m3e-tab-panel>` paint containment.
+* **Custom Font SFNT Name Table Rewrite**: Rewrote custom font SFNT `name` table identity fields to `Roboto` / `Roboto-Regular` (`src/font/rename.ts`) while preserving other tables and checksums so chart/graph renderers that match by font name (e.g., ChatGPT K-maps) render labels cleanly.
+* **Overlay & GMS Bind-Mount Safety**: Switched to atomic XML writes, deduplicated `fontify-fallback` blocks in `populate_fallback_xml()`, used non-destructive GMS bind-mounts, and preserved emoji fonts during overlay generation.
+* **Theme Override & External Links**: Lowered `:root` fallback specificity so `<m3e-theme>` controls surface and text colors across Light/Dark overrides, and opened external credit links in the device's default browser.
+
+### Removed
+* **Redundant Browse Emoji Preview**: Removed the duplicate second emoji specimen preview from the Browse preview sheet.
+* **Standalone Emoji Bottom Nav Tab**: Consolidated into the `Customize` tab to make room for `Preferences`.
+
 ## v4.2.0 (versionCode 2005)
 
 * **GMS Font Override Fix**: Unconditionally clear Android's FontManagerService runtime table via \cmd font clear\ at boot and guard against post-boot Google Play Services font updates in \/data/fonts/files/\ so custom fonts remain active across text inputs and system UI.
