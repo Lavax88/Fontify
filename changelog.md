@@ -1,5 +1,11 @@
 # Fontify Changelog
 
+## v4.3.1 (versionCode 2007)
+
+* **Cleaner App Startup**: Fixed the brief glitch when opening Fontify where the screen showed messy, unstyled text and icons for a few seconds. The app now matches your light or dark theme right away and fades in smoothly once it is ready.
+* **Faster Loading**: Stopped Fontify from waiting on system theme files before showing the screen, so the app opens faster even if those files are slow or unavailable.
+* **Under-the-Hood Updates**: Updated Fontify's built-in components and tools to their latest versions for better stability and smoothness.
+
 ## v4.3.0 (versionCode 2006)
 
 ### Added
