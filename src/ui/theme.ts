@@ -59,6 +59,7 @@ function isHexColor(val: string): boolean {
 export class ThemeManager {
   private mediaQuery: MediaQueryList | null = null;
   private changeListener: (() => void) | null = null;
+  private hostColorsListener: (() => void) | null = null;
   private scheme: ThemeScheme = 'auto';
   private variant: ThemeVariant = 'tonal-spot';
 
@@ -118,8 +119,15 @@ export class ThemeManager {
 
     appTheme.setAttribute('scheme', this.scheme);
     appTheme.setAttribute('variant', this.variant);
-    if (document.documentElement?.style) {
-      document.documentElement.style.colorScheme = this.scheme === 'auto' ? 'dark light' : this.scheme;
+    if (document.documentElement) {
+      if (this.scheme === 'auto') {
+        document.documentElement.removeAttribute('data-scheme');
+      } else {
+        document.documentElement.setAttribute('data-scheme', this.scheme);
+      }
+      if (document.documentElement.style) {
+        document.documentElement.style.colorScheme = this.scheme === 'auto' ? 'dark light' : this.scheme;
+      }
     }
 
     try {
@@ -183,7 +191,15 @@ export class ThemeManager {
   }
 
   private setupThemeWatcher(): void {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    if (typeof window === 'undefined') return;
+
+    this.hostColorsListener = () => {
+      this.syncM3eTheme();
+      this.updateDecor();
+    };
+    window.addEventListener('fontify-host-colors', this.hostColorsListener);
+
+    if (typeof window.matchMedia !== 'function') return;
 
     try {
       this.mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -201,6 +217,10 @@ export class ThemeManager {
   }
 
   public destroy(): void {
+    if (typeof window !== 'undefined' && this.hostColorsListener) {
+      window.removeEventListener('fontify-host-colors', this.hostColorsListener);
+      this.hostColorsListener = null;
+    }
     if (this.mediaQuery && this.changeListener) {
       try {
         if (typeof this.mediaQuery.removeEventListener === 'function') {
