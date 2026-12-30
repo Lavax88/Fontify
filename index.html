@@ -5,11 +5,106 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
     <meta name="description" content="Root module WebUI to configure, preview variable axes, and apply custom system fonts on Android.">
     <meta name="color-scheme" content="dark light">
-    <meta name="theme-color" id="meta-theme-color" content="#0f140e">
+    <meta name="theme-color" id="meta-theme-color" content="#11140e">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Fontify</title>
+    <script>
+      try {
+        var s = localStorage.getItem('fontify_theme_scheme');
+        if (s === 'light' || s === 'dark') {
+          document.documentElement.dataset.scheme = s;
+          document.documentElement.style.colorScheme = s;
+        }
+      } catch (_) {}
+    </script>
+    <style>
+      :where(:root) {
+        --_boot-surface: var(--surface, #f8faf0);
+        --_boot-on-surface: var(--onSurface, #191d17);
+      }
+      @media (prefers-color-scheme: dark) {
+        :where(:root) {
+          --_boot-surface: var(--surface, #11140e);
+          --_boot-on-surface: var(--onSurface, #e1e4da);
+        }
+      }
+      html[data-scheme="light"] {
+        color-scheme: light;
+        --_boot-surface: #f8faf0;
+        --_boot-on-surface: #191d17;
+      }
+      html[data-scheme="dark"] {
+        color-scheme: dark;
+        --_boot-surface: #11140e;
+        --_boot-on-surface: #e1e4da;
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+        background-color: var(--_boot-surface);
+        color: var(--_boot-on-surface);
+        font-family: system-ui, -apple-system, sans-serif;
+      }
+      /* Prevent FOUC of un-upgraded custom elements & raw icon ligatures before module boot */
+      html:not(.app-ready) #app-theme {
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+      html.app-ready #app-theme {
+        visibility: visible;
+        opacity: 1;
+        transition: opacity 140ms cubic-bezier(0.2, 0, 0, 1);
+      }
+      m3e-theme:not(:defined),
+      m3e-app-bar:not(:defined),
+      m3e-nav-bar:not(:defined),
+      m3e-split-pane:not(:defined),
+      m3e-card:not(:defined),
+      m3e-callout:not(:defined),
+      m3e-list:not(:defined),
+      m3e-tabs:not(:defined),
+      m3e-tab-panel:not(:defined),
+      m3e-search-bar:not(:defined),
+      m3e-button-group:not(:defined),
+      m3e-button:not(:defined),
+      m3e-icon-button:not(:defined),
+      m3e-icon:not(:defined),
+      m3e-badge:not(:defined),
+      m3e-switch:not(:defined),
+      m3e-select:not(:defined),
+      m3e-slider:not(:defined),
+      m3e-fab:not(:defined),
+      m3e-fab-menu:not(:defined),
+      m3e-dialog:not(:defined),
+      m3e-bottom-sheet:not(:defined),
+      m3e-linear-progress-indicator:not(:defined),
+      m3e-circular-progress-indicator:not(:defined) {
+        visibility: hidden;
+      }
+      m3e-icon:not(:defined) {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+      }
+      m3e-dialog:not(:defined),
+      m3e-bottom-sheet:not(:defined),
+      m3e-fab-menu:not(:defined),
+      m3e-option:not(:defined) {
+        display: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html.app-ready #app-theme {
+          transition: none;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="https://mui.kernelsu.org/internal/insets.css" media="print" onload="this.media='all'" onerror="this.remove()">
+    <link rel="stylesheet" href="https://mui.kernelsu.org/internal/colors.css" media="print" data-host-colors onload="this.media='all';this.dataset.loaded='1';window.dispatchEvent(new Event('fontify-host-colors'))" onerror="this.remove()">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://fonts.googleapis.com">

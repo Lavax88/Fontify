@@ -4,8 +4,8 @@
   "version": "2.0.0",
   "type": "module",
   "dependencies": {
-    "@m3e/icons": "^1.0.24",
-    "@m3e/web": "^2.13.7",
+    "@m3e/icons": "^2.17.0",
+    "@m3e/web": "^2.17.0",
     "lit": "^3.3.3"
   },
   "scripts": {
@@ -16,9 +16,9 @@
     "preview": "vite preview"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.0"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }
